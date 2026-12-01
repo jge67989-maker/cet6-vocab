@@ -118,6 +118,7 @@
   .grp b{display:block;font-size:14px}
   .grp span{color:var(--muted);font-size:11.5px}
   .grp:disabled{opacity:.45;cursor:default}
+  .backlink{background:none;border:none;color:var(--muted);font-size:14px;cursor:pointer;padding:0 0 8px;text-align:left}
   footer{color:var(--faint);font-size:12.5px;text-align:center;margin-top:28px;line-height:1.9}
   textarea.copybox{width:100%;height:0;opacity:0;position:absolute;pointer-events:none}
   @media (min-width:640px){ .word-big{font-size:52px} }
@@ -179,7 +180,7 @@
   <footer>
     数据来自你的默写本（本地单词本 + Google 文档“Ge 的单词本”）<br>
     判分规则：词性先不管，词根意思对了就算对 · 间隔 1 → 3 → 7 → 14 天，连续答对 3 次算掌握<br>
-    抽查和背单词的进度存在本机浏览器里；做完点“复制结果”发给 Muse，单词本的复习次数才会同步更新
+    抽查和背单词的进度存在本机浏览器里；做完点“复制结果”或“复制今日同步记录”发给 Muse，单词本的复习次数才会同步更新
   </footer>
 </div>
 
@@ -202,8 +203,9 @@ function loadStore(){
   try{
     const s = JSON.parse(localStorage.getItem(LS_KEY) || '{}');
     if(!s.progress) s.progress = {};
+    if(!s.log) s.log = [];
     return s;
-  }catch(e){ return {progress:{}}; }
+  }catch(e){ return {progress:{}, log:[]}; }
 }
 function saveStore(){ localStorage.setItem(LS_KEY, JSON.stringify(store)); }
 const store = loadStore();
@@ -256,8 +258,12 @@ function pickQuiz(dateStr){
   }
   return list;
 }
-function applyResult(w, ok, dateStr){
+function applyResult(w, ok, dateStr, kind){
   const p = prog(w);
+  if(kind){
+    store.log.push({w: w.w, ok: !!ok, k: kind, d: dateStr});
+    if(store.log.length > 300) store.log.splice(0, store.log.length - 300);
+  }
   if(ok){
     p.streak += 1;
     if(p.streak >= 3){ p.iv = 14; p.mastered = true; }
@@ -319,6 +325,10 @@ function startQuiz(){
   quiz = {list: pickQuiz(t), idx: 0, correct: 0, results: [], date: t};
   renderQuiz();
 }
+function exitQuiz(){
+  quiz = null;
+  renderQuiz();
+}
 function renderQuiz(){
   const box = document.getElementById('quizBox');
   if(!quiz){ box.innerHTML = quizStartHTML(); return; }
@@ -328,6 +338,7 @@ function renderQuiz(){
   const reviewTag = p.mastered ? '<span class="badge amber">总复习</span>' : '';
   box.innerHTML =
     '<div class="card">' +
+    '<button class="backlink" onclick="exitQuiz()">‹ 返回</button>' +
     '<div class="progress"><i style="width:' + (quiz.idx / quiz.list.length * 100) + '%"></i></div>' +
     '<div class="qmeta"><span>第 ' + (quiz.idx + 1) + ' / ' + quiz.list.length + ' 题</span>' +
     '<span>对 ' + quiz.correct + ' · 错 ' + (quiz.idx - quiz.correct) + '</span></div>' +
@@ -357,6 +368,7 @@ function showVerdict(w, val, ok, auto){
     : (w.err === '划掉重写后答对' ? '你默写时：划掉重写后答对' : '你默写时写的是：' + w.err);
   box.innerHTML =
     '<div class="card">' +
+    '<button class="backlink" onclick="exitQuiz()">‹ 返回</button>' +
     '<div class="progress"><i style="width:' + ((quiz.idx + 1) / quiz.list.length * 100) + '%"></i></div>' +
     '<div class="qmeta"><span>第 ' + (quiz.idx + 1) + ' / ' + quiz.list.length + ' 题</span>' +
     '<span>对 ' + (quiz.correct + (ok ? 1 : 0)) + ' · 错 ' + (quiz.idx + 1 - quiz.correct - (ok ? 1 : 0)) + '</span></div>' +
@@ -383,7 +395,7 @@ function rejudge(ok){
 function nextQ(){
   const p = quiz._pending;
   if(!p) return;
-  applyResult(p.w, p.ok, quiz.date);
+  applyResult(p.w, p.ok, quiz.date, 'q');
   quiz.results.push({w: p.w.w, input: p.val, ok: p.ok});
   if(p.ok) quiz.correct += 1;
   quiz.idx += 1;
@@ -417,6 +429,8 @@ function renderQuizDone(){
     '<div style="height:14px"></div>' +
     '<button class="btn" onclick="copyResult()">复制今晚结果，发给 Muse 同步</button>' +
     '<div style="height:10px"></div>' +
+    '<button class="btn ghost" onclick="copySyncLog()">复制今日同步记录（抽查 + 背单词）</button>' +
+    '<div style="height:10px"></div>' +
     '<button class="btn ghost" onclick="quiz=null;renderQuiz()">再看一遍词表</button>' +
     '</div>';
   renderStats();
@@ -437,6 +451,25 @@ function copyResult(){
   }
   copyText(text);
   alert('已复制，粘贴发给 Muse 就行，我来同步单词本的复习次数。');
+}
+function copySyncLog(){
+  const t = todayStr();
+  const todays = store.log.filter(e => e.d === t);
+  if(!todays.length){ alert('今天还没有做过抽查或背单词。'); return; }
+  const latest = {};
+  todays.forEach(e => { latest[e.w] = e; });
+  const entries = Object.values(latest);
+  const qOk = entries.filter(e => e.k === 'q' && e.ok).map(e => e.w);
+  const qBad = entries.filter(e => e.k === 'q' && !e.ok).map(e => e.w);
+  const sOk = entries.filter(e => e.k === 's' && e.ok).map(e => e.w);
+  const sBad = entries.filter(e => e.k === 's' && !e.ok).map(e => e.w);
+  let text = '同步记录 ' + t + '：';
+  if(qOk.length) text += '\n抽查答对：' + qOk.join('、');
+  if(qBad.length) text += '\n抽查答错：' + qBad.join('、');
+  if(sOk.length) text += '\n背单词认识：' + sOk.join('、');
+  if(sBad.length) text += '\n背单词不认识：' + sBad.join('、');
+  copyText(text);
+  alert('已复制今日同步记录，粘贴发给 Muse，一次同步今天全部的进度。');
 }
 function copyText(text){
   if(navigator.clipboard && navigator.clipboard.writeText){
@@ -553,12 +586,17 @@ function renderStudy(){
   }
   box.innerHTML =
     '<div class="card">' +
+    '<button class="backlink" onclick="exitStudy()">‹ 返回选组</button>' +
     '<div class="progress"><i style="width:' + (study.idx / study.list.length * 100) + '%"></i></div>' +
     '<div class="qmeta"><span>' + study.label + ' · 第 ' + (study.idx + 1) + ' / ' + study.list.length + ' 个</span>' +
     '<span>认识 ' + study.known + ' · 不认识 ' + study.unknown.length + '</span></div>' +
     '<div style="margin-bottom:10px">' + status +
     '<span class="badge grey">Group ' + w.grp + '</span></div>' +
     body + '</div>';
+}
+function exitStudy(){
+  study = null;
+  renderStudy();
 }
 function revealStudy(){
   if(!study || study.revealed) return;
@@ -568,7 +606,7 @@ function revealStudy(){
 function markStudy(known){
   if(!study) return;
   const w = study.list[study.idx];
-  applyResult(w, known, todayStr());
+  applyResult(w, known, todayStr(), 's');
   if(known){ study.known += 1; study.knownList.push(w); }
   else study.unknown.push(w);
   study.idx += 1;
@@ -615,6 +653,8 @@ function renderStudyDone(){
       ? '<button class="btn ghost" onclick="restudyUnknown()">再背一遍不认识的（' + unknown.length + ' 个）</button><div style="height:10px"></div>'
       : '') +
     '<button class="btn ghost" onclick="copyStudyResult()">复制背单词结果，发给 Muse 同步</button>' +
+    '<div style="height:10px"></div>' +
+    '<button class="btn ghost" onclick="copySyncLog()">复制今日同步记录（抽查 + 背单词）</button>' +
     '<div style="height:10px"></div>' +
     '<button class="btn ghost" onclick="study=null;renderStudy()">回背单词首页</button>' +
     '</div>';
