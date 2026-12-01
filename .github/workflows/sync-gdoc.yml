@@ -1,0 +1,44 @@
+name: Sync vocab from Google Doc
+
+# 每天 21:00（北京时间）自动从 Google 文档同步新错词到网站，
+# 也可在仓库 Actions 页手动点 Run workflow 立即同步。
+# 同步只追加新词：已有的词和学习进度一律不动。
+# 认证用 Workload Identity Federation（无密钥文件）：GitHub 的 OIDC 令牌换取服务账号身份。
+# 已部署（2026-12-01）：GCP 项目 cet6-vocab-sync（编号 267349456483），
+# 服务账号 cet6-sync@avid-battery-516406-s7.iam.gserviceaccount.com，
+# 文档“Ge 的单词本”已共享给该服务账号（查看者），常规访问权限仍为受限。
+on:
+  schedule:
+    - cron: '0 13 * * *' # 13:00 UTC = 21:00 CST，在 23:30 抽查之前
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Google API client
+        run: pip install google-api-python-client google-auth
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: 'projects/267349456483/locations/global/workloadIdentityPools/github-pool/providers/github-provider'
+          service_account: 'cet6-sync@avid-battery-516406-s7.iam.gserviceaccount.com'
+      - name: Sync words from Google Doc
+        run: python scripts/sync_gdoc.py --data data.json
+      - name: Rebuild site
+        run: python build_site.py
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data.json index.html sync-report.json
+          git diff --cached --quiet || git commit -m "Sync words from Google Doc"
+          git push
