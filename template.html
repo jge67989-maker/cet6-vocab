@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>我的错词库 · CET-6</title>
+<style>
+  :root{
+    --bg:#f6f5f2; --card:#ffffff; --ink:#1b1b1f; --muted:#6f6f76; --faint:#9a9aa2;
+    --line:#e9e7e2; --accent:#0e7490; --accent-ink:#ffffff; --accent-soft:#e2f2f7;
+    --good:#15803d; --good-soft:#e3f5e9; --bad:#be123c; --bad-soft:#fdecec;
+    --amber:#92400e; --amber-soft:#fdf0d5; --radius:18px;
+    --shadow:0 1px 2px rgba(20,20,40,.05),0 10px 28px rgba(20,20,40,.06);
+    --serif:Georgia,'Times New Roman',serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#141416; --card:#1e1e22; --ink:#f2f2f4; --muted:#a2a2ab; --faint:#7c7c86;
+      --line:#2e2e34; --accent:#22a8c9; --accent-ink:#062a33; --accent-soft:#123841;
+      --good:#4ade80; --good-soft:#142e1c; --bad:#fb7185; --bad-soft:#3a1620;
+      --amber:#fbbf24; --amber-soft:#33260f;
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.6; font-size:16px;
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:0 16px 72px}
+  header{padding:30px 2px 6px}
+  header h1{font-size:28px;letter-spacing:.5px;font-weight:800}
+  header h1 .dot{color:var(--accent)}
+  header p{color:var(--muted);font-size:14px;margin-top:4px}
+  .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:18px 0 12px}
+  .dashboard{padding:18px;margin-bottom:18px}
+  .dash-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .dash-head h2{font-size:19px}
+  .dash-mark{font-size:11px;font-weight:800;letter-spacing:1px;color:var(--accent);background:var(--accent-soft);padding:5px 9px;border-radius:99px}
+  .dash-progress{height:9px;background:var(--line);border-radius:99px;overflow:hidden;margin:15px 0 6px}
+  .dash-progress i{display:block;width:0;height:100%;background:var(--accent);border-radius:99px;transition:width .25s}
+  .dash-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+  .dash-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:15px}
+  .dash-actions .btn{font-size:14px;padding:12px 6px}
+  .backup-row{display:flex;gap:8px;margin-top:12px}
+  .backup-row .btn{flex:1}
+  .backup-hint{font-size:11.5px;margin-top:8px}
+  .report-chart{display:flex;align-items:flex-end;gap:8px;height:145px;margin:16px 0}
+  .report-day{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;font-size:10px;color:var(--muted)}
+  .report-bar-wrap{height:100%;width:100%;display:flex;align-items:flex-end;background:var(--line);border-radius:7px;overflow:hidden}
+  .report-bar-wrap i{display:block;width:100%;background:var(--accent);border-radius:7px 7px 0 0;min-height:2px}
+  .report-day b{font-size:11px;color:var(--ink)}
+  .report-progress{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:14px 0 8px}
+  .report-progress i{display:block;height:100%;background:var(--accent);border-radius:99px}
+  #wordImport{width:100%;box-sizing:border-box;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;font:12px/1.6 monospace;margin:12px 0}
+
+  .report-chart{display:flex;align-items:flex-end;gap:8px;height:145px;margin-top:18px}
+  .report-day{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;font-size:10px;color:var(--muted)}
+  .report-bar-wrap{height:100%;width:100%;display:flex;align-items:flex-end;background:var(--line);border-radius:7px;overflow:hidden}
+  .report-bar-wrap i{display:block;width:100%;background:var(--accent);border-radius:7px 7px 0 0;min-height:2px}
+  .report-day b{font-size:11px;color:var(--ink)}
+  .report-summary{font-size:12px;color:var(--muted);margin-top:12px}
+  .report-progress{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:14px 0 8px}
+  .report-progress i{display:block;height:100%;background:var(--accent);border-radius:99px}
+  #wordImport{width:100%;box-sizing:border-box;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;font:12px/1.6 monospace;margin:12px 0}
+
+  .sortbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+  .sortbar select{max-width:155px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:8px;font-size:13px}
+  .wcard .word-actions{display:flex;justify-content:flex-end;margin-top:8px}
+  .word-actions button{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:99px;padding:5px 10px;font-size:12px}
+  .word-actions button.saved{color:var(--amber);border-color:var(--amber)}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:14px 12px;box-shadow:var(--shadow);text-align:center}
+  .stat b{display:block;font-size:26px;line-height:1.2;font-weight:800}
+  .stat span{font-size:12px;color:var(--muted)}
+  .stat b.hot{color:var(--accent)}
+  nav.tabs{position:sticky;top:0;z-index:20;display:flex;gap:8px;padding:10px 0;
+    background:linear-gradient(var(--bg) 82%,transparent)}
+  nav.tabs button{
+    flex:1;border:1px solid var(--line);background:var(--card);color:var(--muted);
+    font-size:15px;font-weight:700;padding:11px 0;border-radius:999px;cursor:pointer}
+  nav.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  section{display:none}
+  section.on{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:20px;margin-bottom:14px}
+  .hint{color:var(--muted);font-size:13.5px}
+  .btn{display:block;width:100%;border:none;border-radius:14px;padding:14px 0;
+    font-size:16px;font-weight:800;cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+  .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+  .btn.small{width:auto;padding:9px 18px;font-size:14px;border-radius:999px;display:inline-block}
+  .btn:disabled{opacity:.45;cursor:default}
+  .progress{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:4px 0 14px}
+  .progress i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+  .qmeta{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-bottom:10px}
+  .word-big{font-family:var(--serif);font-size:44px;font-weight:700;letter-spacing:.5px;
+    line-height:1.15;word-break:break-word}
+  .ipa{color:var(--muted);font-size:16px;margin:6px 0 18px}
+  .badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;
+    background:var(--accent-soft);color:var(--accent);margin-right:6px;vertical-align:middle}
+  .badge.amber{background:var(--amber-soft);color:var(--amber)}
+  .badge.grey{background:var(--line);color:var(--muted)}
+  input[type=text]{
+    width:100%;border:1.5px solid var(--line);border-radius:14px;background:var(--card);
+    color:var(--ink);font-size:18px;padding:14px 16px;outline:none;margin-bottom:12px}
+  input[type=text]:focus{border-color:var(--accent)}
+  .verdict{border-radius:14px;padding:16px;margin-top:16px}
+  .verdict.good{background:var(--good-soft)}
+  .verdict.bad{background:var(--bad-soft)}
+  .verdict h3{font-size:17px;margin-bottom:6px}
+  .verdict.good h3{color:var(--good)}
+  .verdict.bad h3{color:var(--bad)}
+  .verdict p{font-size:15px}
+  .verdict p b{font-weight:800}
+  .verdict .orig{color:var(--muted);font-size:13.5px;margin-top:8px}
+  .row{display:flex;gap:10px;margin-top:14px}
+  .row .btn{flex:1}
+  .score-ring{width:120px;height:120px;border-radius:50%;margin:8px auto 4px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    border:8px solid var(--accent-soft);border-color:var(--accent-soft)}
+  .score-ring b{font-size:34px;line-height:1}
+  .score-ring span{font-size:12px;color:var(--muted)}
+  .center{text-align:center}
+  .wrong-list{text-align:left;margin:14px 0 4px}
+  .wrong-list li{list-style:none;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14.5px}
+  .wrong-list li:last-child{border-bottom:none}
+  .wrong-list .w{font-family:var(--serif);font-weight:700}
+  .toolbar{display:flex;gap:8px;margin-bottom:12px}
+  .toolbar input{margin-bottom:0}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .chips button{border:1px solid var(--line);background:var(--card);color:var(--muted);
+    font-size:13.5px;font-weight:700;padding:7px 14px;border-radius:999px;cursor:pointer}
+  .chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .wcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:16px 18px;margin-bottom:10px}
+  .wcard .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .wcard .en{font-family:var(--serif);font-size:21px;font-weight:700}
+  .wcard .ipa2{color:var(--faint);font-size:13px}
+  .wcard .def{font-size:15px;margin-top:4px}
+  .wcard .col{font-size:13.5px;color:var(--muted);margin-top:2px}
+  .wcard .meta{margin-top:8px}
+  .wcard .err{font-size:13px;color:var(--bad);margin-top:6px}
+  .pair .vs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .pair .side{background:var(--bg);border-radius:12px;padding:12px}
+  .pair .side .en{font-family:var(--serif);font-size:18px;font-weight:700}
+  .pair .side .note{font-size:12.5px;color:var(--muted);margin-top:4px}
+  .pair .diff{font-size:13.5px;color:var(--muted);margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+  .empty{color:var(--muted);text-align:center;padding:28px 0;font-size:14.5px}
+  .grpgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .grp{border:1px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:12px;padding:10px 6px;cursor:pointer;text-align:center;font-size:13px}
+  .grp b{display:block;font-size:14px}
+  .grp span{color:var(--muted);font-size:11.5px}
+  .grp:disabled{opacity:.45;cursor:default}
+  .backlink{background:none;border:none;color:var(--muted);font-size:14px;cursor:pointer;padding:0 0 8px;text-align:left}
+  footer{color:var(--faint);font-size:12.5px;text-align:center;margin-top:28px;line-height:1.9}
+  textarea.copybox{width:100%;height:0;opacity:0;position:absolute;pointer-events:none}
+  @media (min-width:640px){ .word-big{font-size:52px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>我的错词库<span class="dot">.</span></h1>
+    <p>CET-6 · Group 1–15 · 英译汉默写错词 · 间隔重复</p>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><b class="hot" id="statDue">–</b><span>待复习</span></div>
+    <div class="stat"><b id="statMastered">–</b><span>已掌握</span></div>
+    <div class="stat"><b id="statTotal">–</b><span>错词总数</span></div>
+  </div>
+
+  <div class="card dashboard">
+    <div class="dash-head"><div><h2>今日学习面板</h2><p class="hint" id="dashDate">把今天的复习任务清掉</p></div><span class="dash-mark">CET-6</span></div>
+    <div class="dash-progress"><i id="dashProgress"></i></div>
+    <div class="dash-meta"><span id="dashDone">今日已复习 0 词</span><span id="dashTarget">目标 20 词</span></div>
+    <div class="dash-actions">
+      <button class="btn" onclick="switchTab('quiz')">开始今日抽查</button>
+      <button class="btn ghost" onclick="switchTab('study')">去背单词</button>
+    </div>
+    <div class="backup-row">
+      <button class="btn small ghost" onclick="exportBackup()">导出进度备份</button>
+      <button class="btn small ghost" onclick="document.getElementById('backupFile').click()">恢复备份</button>
+      <input id="backupFile" type="file" accept="application/json,.json" hidden onchange="importBackup(event)">
+    </div>
+    <p class="hint backup-hint">进度只保存在当前浏览器。建议定期导出备份，换设备或清理浏览器前先保存。</p>
+  </div>
+
+  <nav class="tabs">
+    <button data-tab="quiz" class="on">今晚抽查</button>
+    <button data-tab="study">背单词</button>
+    <button data-tab="lib">词库</button>
+    <button data-tab="pairs">易混词</button>
+    <button data-tab="weak">错词强化</button>
+    <button data-tab="report">学习报告</button>
+    <button data-tab="import">新增错词</button>
+  </nav>
+
+  <!-- ============ QUIZ ============ -->
+  <section id="tab-quiz" class="on">
+    <div id="quizBox"></div>
+  </section>
+
+  <!-- ============ STUDY ============ -->
+  <section id="tab-study">
+    <div id="studyBox"></div>
+  </section>
+
+  <!-- ============ LIBRARY ============ -->
+  <section id="tab-lib">
+    <div class="toolbar">
+      <input type="text" id="libSearch" placeholder="搜英文或中文意思…">
+    </div>
+    <div class="chips" id="libChips">
+      <button data-f="all" class="on">全部</button>
+      <button data-f="due">今日到期</button>
+      <button data-f="blank">空白没写</button>
+      <button data-f="wrong">写错意思</button>
+      <button data-f="mastered">已掌握</button>
+      <button data-f="favorite">收藏</button>
+    </div>
+    <div class="sortbar"><span class="hint" id="libCount">词库</span><select id="libSort" aria-label="排序方式"><option value="due">按复习时间</option><option value="az">按字母排序</option><option value="reviews">按复习次数</option><option value="streak">按连续答对</option></select></div>
+    <div id="libList"></div>
+  </section>
+
+  <!-- ============ WEAK WORDS ============ -->
+  <section id="tab-weak"><div id="weakBox"></div></section>
+  <section id="tab-report"><div id="reportBox"></div></section>
+  <section id="tab-import">
+    <div class="card"><h2>从 Muse / Google 文档导入新错词</h2>
+    <p class="hint">让 Muse 按下方 JSON 格式整理新增单词，再粘贴到这里。系统会自动去重，不会覆盖已有单词的复习进度。</p>
+    <textarea id="wordImport" rows="9" placeholder='[{"w":"abandon","ipa":"/əˈbændən/","def":"v. 放弃；抛弃","answers":["放弃","抛弃"],"col":"abandon the plan（放弃计划）","grp":16}]'></textarea>
+    <button class="btn" onclick="importWords()">检查并导入新词</button><p class="hint" id="importMsg"></p>
+    <button class="btn ghost" onclick="copyMuseTemplate()">复制 Muse 新词整理模板</button></div>
+  </section>
+  <!-- ============ PAIRS ============ -->
+  <section id="tab-pairs">
+    <div class="toolbar">
+      <input type="text" id="pairSearch" placeholder="搜易混词，如 ethnic / 道德…">
+    </div>
+    <div id="pairList"></div>
+  </section>
+
+  <footer>
+    数据来自你的默写本（本地单词本 + Google 文档“Ge 的单词本”）<br>
+    判分规则：词性先不管，词根意思对了就算对 · 间隔 1 → 3 → 7 → 14 天，连续答对 3 次算掌握<br>
+    抽查和背单词的进度存在本机浏览器里；做完点“复制结果”或“复制今日同步记录”发给 Muse，单词本的复习次数才会同步更新
+  </footer>
+</div>
+
+<script>
+//__DATA__
+const LADDER = DATA.ladder, QUIZ_SIZE = DATA.quiz_size;
+const byWord = {}; DATA.words.forEach(w => byWord[w.w] = w);
+const LS_KEY = 'cet6-vocab-v1';
+
+function todayStr(d){
+  d = d || new Date();
+  const p = n => String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+}
+function addDays(str, n){
+  const d = new Date(str+'T12:00:00'); d.setDate(d.getDate()+n);
+  return todayStr(d);
+}
+function loadStore(){
+  try{
+    const s = JSON.parse(localStorage.getItem(LS_KEY) || '{}');
+    if(!s.progress) s.progress = {};
+    if(!s.log) s.log = [];
+    return s;
+  }catch(e){ return {progress:{}, log:[]}; }
+}
+function saveStore(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(store)); }
+  catch(e){ alert('本机存储空间不足，建议先导出备份，再清理浏览器空间。'); }
+}
+function switchTab(tab){
+  document.querySelectorAll('nav.tabs button').forEach(b => {
+    const active = b.dataset.tab === tab;
+    b.classList.toggle('on', active);
+  });
+  document.querySelectorAll('section').forEach(x => x.classList.toggle('on', x.id === 'tab-' + tab));
+  if(tab === 'lib') renderLib();
+  if(tab === 'pairs') renderPairs();
+  if(tab === 'study') renderStudy();
+  if(tab === 'quiz') renderQuiz();
+  if(tab === 'weak') renderWeak();
+  if(tab === 'report') renderReport();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function exportBackup(){
+  const payload = {app:'cet6-vocab',version:2,exportedAt:new Date().toISOString(),progress:store.progress,log:store.log,lastQuiz:store.lastQuiz||null,customWords:store.customWords||[],favorites:store.favorites||[]};
+  const blob = new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'cet6-vocab-backup-' + todayStr() + '.json';
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+}
+function importBackup(event){
+  const file = event.target.files && event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const data = JSON.parse(reader.result);
+      if(data.app !== 'cet6-vocab' || !data.progress || typeof data.progress !== 'object' || !Array.isArray(data.log)){
+        throw new Error('备份格式不正确');
+      }
+      const backupWords = Array.isArray(data.customWords) ? data.customWords : [];
+      const validWords = new Set(DATA.words.map(w => w.w).concat(backupWords.map(w=>w&&w.w).filter(Boolean)));
+      const cleanProgress = {};
+      Object.keys(data.progress).forEach(k => {
+        const p = data.progress[k];
+        if(validWords.has(k) && p && Number.isFinite(Number(p.iv)) && typeof p.due === 'string'){
+          cleanProgress[k] = {iv:Number(p.iv),due:p.due,streak:Math.max(0,Number(p.streak)||0),mastered:!!p.mastered};
+        }
+      });
+      if(!confirm('将恢复 ' + Object.keys(cleanProgress).length + ' 个单词的进度和 ' + data.log.length + ' 条记录。当前进度会被备份文件覆盖，确定继续吗？')) return;
+      backupWords.forEach(w=>{if(w&&w.w&&!byWord[w.w]){store.customWords.push(w);DATA.words.push(w);byWord[w.w]=w;}});
+      store.progress = cleanProgress;
+      store.log = data.log.filter(e => e && validWords.has(e.w)).slice(-5000);
+      if(data.lastQuiz) store.lastQuiz = data.lastQuiz; else delete store.lastQuiz;
+      if(Array.isArray(data.favorites)) store.favorites=data.favorites;
+      DATA.total=DATA.words.length;
+      saveStore(); DATA.words.forEach(w => prog(w));
+      renderStats(); renderQuiz(); renderLib(); renderDashboard();
+      alert('备份恢复成功。');
+    }catch(err){ alert('恢复失败：' + err.message); }
+    finally{ event.target.value = ''; }
+  };
+  reader.onerror = () => { alert('读取备份文件失败。'); event.target.value = ''; };
+  reader.readAsText(file);
+}
+const store = loadStore();
+store.customWords = Array.isArray(store.customWords) ? store.customWords : [];
+store.favorites = Array.isArray(store.favorites) ? store.favorites : [];
+store.customWords.forEach(w => { if(w && w.w && !byWord[w.w]){ DATA.words.push(w); byWord[w.w]=w; } });
+DATA.total = DATA.words.length;
+function prog(w){
+  const p = store.progress[w.w];
+  if(p) return p;
+  const seed = {iv:w.iv, due:w.due, streak:w.streak, mastered:!!w.mastered};
+  store.progress[w.w] = seed;
+  return seed;
+}
+DATA.words.forEach(w => prog(w));
+saveStore();
+
+function norm(s){
+  return (s||'').replace(/[\s，。、；：,.!?()（）\[\]「」""''\-_\/]/g,'').toLowerCase();
+}
+function judgeLevel(input,w){
+  const inp=norm(input); if(!inp) return 'wrong';
+  const aliases=(w.answers||[]).map(norm).filter(Boolean);
+  if(aliases.includes(inp)) return 'correct';
+  if(aliases.some(a=>a.length>=2&&(a.includes(inp)||inp.includes(a)))) return 'partial';
+  return 'wrong';
+}
+function judge(input,w){ return judgeLevel(input,w)==='correct'; }
+function dueWords(dateStr){
+  return DATA.words.filter(w => {
+    const p = prog(w);
+    return !p.mastered && p.due <= dateStr;
+  }).sort((a,b) => {
+    const pa = prog(a), pb = prog(b);
+    if(pa.due !== pb.due) return pa.due < pb.due ? -1 : 1;
+    if(a.blank !== b.blank) return a.blank ? 1 : -1;   // 写错意思的排前面
+    return a.w.localeCompare(b.w);
+  });
+}
+function pickQuiz(dateStr){
+  const pinned = DATA.tonight[dateStr];
+  if(pinned) return pinned.map(w => byWord[w]).filter(Boolean);
+  const due = dueWords(dateStr);
+  let list = due.slice(0, QUIZ_SIZE);
+  if(list.length < QUIZ_SIZE){  // 不够 20 个时，从已掌握里补最多 5 个总复习
+    const mastered = DATA.words.filter(w => prog(w).mastered)
+      .sort((a,b) => prog(a).due < prog(b).due ? -1 : 1)
+      .slice(0, 5);
+    list = list.concat(mastered.slice(0, QUIZ_SIZE - list.length));
+  }
+  return list;
+}
+function applyResult(w, ok, dateStr, kind){
+  const p = prog(w);
+  if(kind){
+    store.log.push({w: w.w, ok: !!ok, k: kind, d: dateStr});
+    if(store.log.length > 5000) store.log.splice(0, store.log.length - 5000);
+  }
+  if(ok){
+    p.streak += 1;
+    if(p.streak >= 3){ p.iv = 14; p.mastered = true; }
+    else { p.iv = LADDER[Math.min(p.streak, 3)] || 14; }
+    p.due = addDays(dateStr, p.iv);
+  }else{
+    p.streak = 0; p.iv = 1; p.mastered = false;
+    p.due = addDays(dateStr, 1);
+  }
+  saveStore();
+}
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('nav.tabs button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('nav.tabs button').forEach(b => b.classList.remove('on'));
+    btn.classList.add('on');
+    document.querySelectorAll('section').forEach(s => s.classList.remove('on'));
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('on');
+    if(btn.dataset.tab === 'lib') renderLib();
+    if(btn.dataset.tab === 'pairs') renderPairs();
+    if(btn.dataset.tab === 'study') renderStudy();
+    if(btn.dataset.tab === 'weak') renderWeak();
+    if(btn.dataset.tab === 'report') renderReport();
+  });
+});
+
+/* ---------- stats ---------- */
+function renderStats(){
+  const t = todayStr();
+  document.getElementById('statDue').textContent = dueWords(t).length;
+  document.getElementById('statMastered').textContent =
+    DATA.words.filter(w => prog(w).mastered).length;
+  document.getElementById('statTotal').textContent = DATA.total;
+  renderDashboard();
+}
+function renderDashboard(){
+  const t = todayStr();
+  const done = new Set(store.log.filter(e => e.d === t).map(e => e.w)).size;
+  const target = Math.min(QUIZ_SIZE, DATA.total);
+  const pct = Math.min(100, Math.round(done / target * 100));
+  document.getElementById('dashDate').textContent = t + ' · 每天稳步清理到期词';
+  document.getElementById('dashDone').textContent = '今日已复习 ' + done + ' 词';
+  document.getElementById('dashTarget').textContent = '目标 ' + target + ' 词';
+  document.getElementById('dashProgress').style.width = pct + '%';
+}
+
+/* ---------- quiz ---------- */
+let quiz = null;  // {list, idx, correct, results:[{w, input, ok, judged}], date}
+function quizStartHTML(){
+  const t = todayStr();
+  const list = pickQuiz(t);
+  const last = store.lastQuiz;
+  let lastHtml = '';
+  if(last){
+    lastHtml = '<div class="card"><div class="hint">上次抽查 · ' + last.date + '：' +
+      last.total + ' 词，对 ' + last.correct + '，错 ' + (last.total - last.correct) +
+      '。错词已经回到明天的复习里。</div></div>';
+  }
+  return '<div class="card">' +
+    '<div class="qmeta"><span>' + t + ' · 今晚 23:30</span><span>' + list.length + ' 个词</span></div>' +
+    '<h2 style="font-size:20px;margin-bottom:8px">今晚的抽查准备好了</h2>' +
+    '<p class="hint">输入每个词的中文意思，提交后自动判分。拿不准的可以点“算对了 / 算错了”自己改判——词根意思对了就算对。</p>' +
+    '<div style="height:14px"></div>' +
+    '<button class="btn" onclick="startQuiz()">开始抽查</button>' +
+    '</div>' + lastHtml +
+    '<div class="card"><div class="hint">今晚词表（只看英文，别偷看意思）：<br><b style="color:var(--ink)">' +
+    list.map(w => w.w).join(' · ') + '</b></div></div>';
+}
+function startQuiz(){
+  const t=todayStr(); quiz={list:pickQuiz(t),idx:0,correct:0,results:[],date:t,mode:'daily'}; renderQuiz();
+}
+function getWeakWords(){
+  const cutoff=addDays(todayStr(),-30), counts={};
+  store.log.filter(e=>!e.ok&&e.d>=cutoff).forEach(e=>counts[e.w]=(counts[e.w]||0)+1);
+  return Object.keys(counts).sort((a,b)=>counts[b]-counts[a]).map(w=>byWord[w]).filter(Boolean);
+}
+function renderWeak(){
+  const list=getWeakWords();
+  document.getElementById('weakBox').innerHTML='<div class="card"><h2>错词强化训练</h2><p class="hint">自动汇总最近 30 天答错过的词，错得越多越靠前。训练结果会正常更新复习间隔。</p><p class="qmeta">待强化词数：'+list.length+'</p>'+
+  (list.length?'<p class="hint">优先练习：'+list.slice(0,12).map(w=>esc(w.w)).join(' · ')+'</p><button class="btn" onclick="startWeakQuiz()">开始强化训练</button>':'<p class="hint">最近 30 天没有错词记录。</p>')+'</div>';
+}
+function startWeakQuiz(){
+  const list=getWeakWords(); if(!list.length){alert('目前没有需要强化的错词。');return;}
+  quiz={list,idx:0,correct:0,results:[],date:todayStr(),mode:'weak'}; switchTab('quiz'); renderQuiz();
+}
+function exitQuiz(){
+  quiz = null;
+  renderQuiz();
+}
+function renderQuiz(){
+  const box = document.getElementById('quizBox');
+  if(!quiz){ box.innerHTML = quizStartHTML(); return; }
+  if(quiz.idx >= quiz.list.length){ renderQuizDone(); return; }
+  const w = quiz.list[quiz.idx];
+  const p = prog(w);
+  const reviewTag = p.mastered ? '<span class="badge amber">总复习</span>' : '';
+  box.innerHTML =
+    '<div class="card">' +
+    '<button class="backlink" onclick="exitQuiz()">‹ 返回</button>' +
+    '<div class="progress"><i style="width:' + (quiz.idx / quiz.list.length * 100) + '%"></i></div>' +
+    '<div class="qmeta"><span>第 ' + (quiz.idx + 1) + ' / ' + quiz.list.length + ' 题</span>' +
+    '<span>对 ' + quiz.correct + ' · 错 ' + (quiz.idx - quiz.correct) + '</span></div>' +
+    '<div class="word-big">' + w.w + '</div>' +
+    '<div class="ipa">' + w.ipa + '　' + reviewTag +
+    '<span class="badge grey">Group ' + w.grp + '</span></div>' +
+    '<input type="text" id="ans" placeholder="输入中文意思…" autocomplete="off">' +
+    '<button class="btn" onclick="submitAns()">提交</button>' +
+    '<p class="hint" style="margin-top:12px">按回车也可以提交。意思写个大概就行，系统按词根意思判。</p>' +
+    '</div>';
+  const inp = document.getElementById('ans');
+  inp.focus();
+  inp.addEventListener('keydown', e => { if(e.key === 'Enter') submitAns(); });
+}
+function submitAns(){
+  const inp = document.getElementById('ans');
+  const val = inp.value.trim();
+  if(!val){ inp.focus(); return; }
+  const w = quiz.list[quiz.idx];
+  const level=judgeLevel(val,w), ok=level==='correct';
+  showVerdict(w,val,ok,true,level);
+}
+function showVerdict(w, val, ok, auto, level){
+  const box = document.getElementById('quizBox');
+  const errLine = w.blank
+    ? '你默写时：空白'
+    : (w.err === '划掉重写后答对' ? '你默写时：划掉重写后答对' : '你默写时写的是：' + w.err);
+  box.innerHTML =
+    '<div class="card">' +
+    '<button class="backlink" onclick="exitQuiz()">‹ 返回</button>' +
+    '<div class="progress"><i style="width:' + ((quiz.idx + 1) / quiz.list.length * 100) + '%"></i></div>' +
+    '<div class="qmeta"><span>第 ' + (quiz.idx + 1) + ' / ' + quiz.list.length + ' 题</span>' +
+    '<span>对 ' + (quiz.correct + (ok ? 1 : 0)) + ' · 错 ' + (quiz.idx + 1 - quiz.correct - (ok ? 1 : 0)) + '</span></div>' +
+    '<div class="word-big">' + w.w + '</div>' +
+    '<div class="ipa">' + w.ipa + '</div>' +
+    '<div class="verdict ' + (ok ? 'good' : 'bad') + '">' +
+    '<h3>' + (level==='partial'?'部分匹配 · 请核对':(ok?'答对了':'答错了')) + (auto?'':'（你改判的）') + '</h3>' +
+    '<p>你写的：<b>' + esc(val) + '</b></p>' +
+    (level==='partial'?'<p class="hint">答案有部分重合，但不自动判对，请核对核心词义。</p>':'') +
+    '<p>正确意思：<b>' + w.def + '</b></p>' +
+    '<p style="margin-top:4px">常见搭配：' + w.col + '</p>' +
+    '<p class="orig">' + errLine + '</p>' +
+    '</div>' +
+    '<div class="row">' +
+    '<button class="btn ghost" onclick="rejudge(' + (ok ? 'false' : 'true') + ')">' + (ok ? '其实错了，算错' : '其实对了，算对') + '</button>' +
+    '<button class="btn" onclick="nextQ()">下一题</button>' +
+    '</div></div>';
+  quiz._pending = {w, val, ok, level};
+}
+function rejudge(ok){
+  const p = quiz._pending;
+  if(!p) return;
+  showVerdict(p.w,p.val,ok,false,ok?'correct':'wrong');
+}
+function nextQ(){
+  const p = quiz._pending;
+  if(!p) return;
+  applyResult(p.w, p.ok, quiz.date, 'q');
+  quiz.results.push({w: p.w.w, input: p.val, ok: p.ok});
+  if(p.ok) quiz.correct += 1;
+  quiz.idx += 1;
+  quiz._pending = null;
+  renderStats();
+  renderQuiz();
+}
+function renderQuizDone(){
+  const total = quiz.list.length, correct = quiz.correct;
+  const wrongs = quiz.results.filter(r => !r.ok);
+  store.lastQuiz = {date:quiz.date,total,correct,mode:quiz.mode||'daily'};
+  saveStore();
+  let wrongHtml = '';
+  if(wrongs.length){
+    wrongHtml = '<ul class="wrong-list">' + wrongs.map(r => {
+      const w = byWord[r.w];
+      return '<li><span class="w">' + r.w + '</span> ' + w.ipa +
+        ' — ' + w.def + '<br><span style="color:var(--muted)">你写的：' + esc(r.input) +
+        ' · 已排到明天复习</span></li>';
+    }).join('') + '</ul>';
+  } else {
+    wrongHtml = '<p class="hint center" style="margin-top:10px">全对，厉害。今晚这 20 个都往后排了。</p>';
+  }
+  document.getElementById('quizBox').innerHTML =
+    '<div class="card center">' +
+    '<div class="score-ring"><b>' + correct + '/' + total + '</b><span>今晚得分</span></div>' +
+    '<h2 style="font-size:20px;margin:10px 0 4px">' +
+    ((quiz.mode==='weak'?'强化训练完成 · ':'')+(correct===total?'满分':correct>=total*0.8?'很不错':correct>=total*0.6?'继续加油':'先把错词认一遍')) + '</h2>' +
+    '<p class="hint">答对的按 1 → 3 → 7 → 14 天往后排，答错的明天再考。进度已存在这台设备里。</p>' +
+    wrongHtml +
+    '<div style="height:14px"></div>' +
+    '<button class="btn" onclick="copyResult()">复制今晚结果，发给 Muse 同步</button>' +
+    '<div style="height:10px"></div>' +
+    '<button class="btn ghost" onclick="copySyncLog()">复制今日同步记录（抽查 + 背单词）</button>' +
+    '<div style="height:10px"></div>' +
+    '<button class="btn ghost" onclick="quiz=null;renderQuiz()">再看一遍词表</button>' +
+    '</div>';
+  renderStats();
+}
+function copyResult(){
+  const t = quiz.date, total = quiz.list.length, correct = quiz.correct;
+  const wrongs = quiz.results.filter(r => !r.ok);
+  const rights = quiz.results.filter(r => r.ok);
+  let text = '抽查 ' + t + '（网页版）：' + total + ' 词，对 ' + correct + '，错 ' + wrongs.length + '。';
+  if(rights.length){
+    text += '\n答对：' + rights.map(r => r.w).join('、');
+  }
+  if(wrongs.length){
+    text += '\n错词：' + wrongs.map(r => {
+      const w = byWord[r.w];
+      return r.w + '（写：' + (r.input || '空白') + '；正确：' + w.answers[0] + '）';
+    }).join('、');
+  }
+  copyText(text);
+  alert('已复制，粘贴发给 Muse 就行，我来同步单词本的复习次数。');
+}
+function copySyncLog(){
+  const t = todayStr();
+  const todays = store.log.filter(e => e.d === t);
+  if(!todays.length){ alert('今天还没有做过抽查或背单词。'); return; }
+  const latest = {};
+  todays.forEach(e => { latest[e.w] = e; });
+  const entries = Object.values(latest);
+  const qOk = entries.filter(e => e.k === 'q' && e.ok).map(e => e.w);
+  const qBad = entries.filter(e => e.k === 'q' && !e.ok).map(e => e.w);
+  const sOk = entries.filter(e => e.k === 's' && e.ok).map(e => e.w);
+  const sBad = entries.filter(e => e.k === 's' && !e.ok).map(e => e.w);
+  let text = '同步记录 ' + t + '：';
+  if(qOk.length) text += '\n抽查答对：' + qOk.join('、');
+  if(qBad.length) text += '\n抽查答错：' + qBad.join('、');
+  if(sOk.length) text += '\n背单词认识：' + sOk.join('、');
+  if(sBad.length) text += '\n背单词不认识：' + sBad.join('、');
+  copyText(text);
+  alert('已复制今日同步记录，粘贴发给 Muse，一次同步今天全部的进度。');
+}
+function copyText(text){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+  } else fallbackCopy(text);
+}
+function fallbackCopy(text){
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.className = 'copybox';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); }catch(e){}
+  document.body.removeChild(ta);
+}
+function esc(s){
+  return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ---------- study (背单词) ---------- */
+let study = null;  // {list, idx, known, unknown:[w], revealed, scope}
+function shuffle(arr){
+  for(let i = arr.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+let studyBatch = 20;
+function setBatch(n){
+  studyBatch = n;
+  renderStudy();
+}
+function studyStartHTML(){
+  const unmastered = DATA.words.filter(w => !prog(w).mastered);
+  const mastered = DATA.words.filter(w => prog(w).mastered);
+  const blank = unmastered.filter(w => w.blank);
+  const wrong = unmastered.filter(w => !w.blank);
+  const groups = [];
+  for(let g = 1; g <= 15; g++){
+    const ws = DATA.words.filter(w => w.grp === g);
+    if(!ws.length) continue;
+    const un = ws.filter(w => !prog(w).mastered).length;
+    groups.push({g, total: ws.length, un});
+  }
+  const grpHtml = groups.map(x =>
+    '<button class="grp" onclick="startStudy(\'group\',' + x.g + ')" ' + (x.un ? '' : 'disabled') + '>' +
+    '<b>Group ' + x.g + '</b><span>' + (x.un ? '未掌握 ' + x.un + ' / 共 ' + x.total : '已全部掌握') + '</span></button>'
+  ).join('');
+  return '<div class="card">' +
+    '<h2 style="font-size:20px;margin-bottom:8px">背单词</h2>' +
+    '<p class="hint">先看英文想意思，点卡片看答案，再点认识 / 不认识。不认识的回到未掌握，下次还能再背。背单词不设截止日期，想背哪组背哪组。</p>' +
+    '<div class="chips" style="margin-top:12px">' +
+    '<button onclick="setBatch(10)" class="' + (studyBatch === 10 ? 'on' : '') + '">每轮 10 个</button>' +
+    '<button onclick="setBatch(20)" class="' + (studyBatch === 20 ? 'on' : '') + '">每轮 20 个</button>' +
+    '</div>' +
+    '<h3 style="font-size:15px;margin:14px 0 8px">按组背</h3>' +
+    '<div class="grpgrid">' + grpHtml + '</div>' +
+    '<h3 style="font-size:15px;margin:16px 0 8px">按类型背</h3>' +
+    '<button class="btn" onclick="startStudy(\'unmastered\')" ' + (unmastered.length ? '' : 'disabled') + '>全部未掌握（' + unmastered.length + ' 个）</button>' +
+    '<div style="height:10px"></div>' +
+    '<button class="btn ghost" onclick="startStudy(\'blank\')" ' + (blank.length ? '' : 'disabled') + '>只背空白没写的（' + blank.length + ' 个）</button>' +
+    '<div style="height:10px"></div>' +
+    '<button class="btn ghost" onclick="startStudy(\'wrong\')" ' + (wrong.length ? '' : 'disabled') + '>只背错意思的（' + wrong.length + ' 个）</button>' +
+    '<div style="height:10px"></div>' +
+    '<button class="btn ghost" onclick="startStudy(\'mastered\')" ' + (mastered.length ? '' : 'disabled') + '>复习已掌握（' + mastered.length + ' 个）</button>' +
+    '</div>';
+}
+function startStudy(scope, grp){
+  let list, label;
+  if(scope === 'group'){
+    list = DATA.words.filter(w => w.grp === grp && !prog(w).mastered);
+    label = 'Group ' + grp;
+  }
+  else if(scope === 'mastered'){ list = DATA.words.filter(w => prog(w).mastered); label = '已掌握复习'; }
+  else if(scope === 'blank'){ list = DATA.words.filter(w => !prog(w).mastered && w.blank); label = '空白没写'; }
+  else if(scope === 'wrong'){ list = DATA.words.filter(w => !prog(w).mastered && !w.blank); label = '错意思'; }
+  else { list = DATA.words.filter(w => !prog(w).mastered); label = '全部未掌握'; }
+  if(!list.length) return;
+  const shuffled = shuffle(list.slice());
+  study = {list: shuffled.slice(0, studyBatch), remaining: shuffled.slice(studyBatch),
+           idx: 0, known: 0, knownList: [], unknown: [], revealed: false, scope, label};
+  renderStudy();
+}
+function renderStudy(){
+  const box = document.getElementById('studyBox');
+  if(!study){ box.innerHTML = studyStartHTML(); return; }
+  if(study.idx >= study.list.length){ renderStudyDone(); return; }
+  const w = study.list[study.idx];
+  const p = prog(w);
+  const status = p.mastered ? '<span class="badge">已掌握</span>' : '<span class="badge amber">未掌握</span>';
+  let body;
+  if(!study.revealed){
+    body = '<div onclick="revealStudy()" style="cursor:pointer">' +
+      '<div class="word-big">' + w.w + '</div>' +
+      '<div class="ipa">' + w.ipa + '</div>' +
+      '<p class="hint center" style="margin:14px 0 4px">先在心里想意思，再点卡片看答案</p></div>' +
+      '<button class="btn ghost" onclick="revealStudy()">看意思</button>' +
+      '<div style="height:10px"></div>' +
+      '<button class="btn ghost" onclick="skipStudy()">跳过这个</button>';
+  } else {
+    const errLine = w.blank ? '你默写时：空白'
+      : (w.err === '划掉重写后答对' ? '你默写时：划掉重写后答对' : '你默写时写的是：' + w.err);
+    body = '<div class="word-big">' + w.w + '</div>' +
+      '<div class="ipa">' + w.ipa + '</div>' +
+      '<div class="verdict" style="background:var(--accent-soft);margin-top:4px">' +
+      '<p>正确意思：<b>' + w.def + '</b></p>' +
+      '<p style="margin-top:4px">常见搭配：' + w.col + '</p>' +
+      '<p class="orig">' + errLine + '</p></div>' +
+      '<div class="row">' +
+      '<button class="btn ghost" onclick="markStudy(false)">不认识</button>' +
+      '<button class="btn" onclick="markStudy(true)">认识</button>' +
+      '</div>' +
+      '<div style="height:10px"></div>' +
+      '<button class="btn ghost" onclick="skipStudy()">跳过（不记进度）</button>';
+  }
+  box.innerHTML =
+    '<div class="card">' +
+    '<button class="backlink" onclick="exitStudy()">‹ 返回选组</button>' +
+    '<div class="progress"><i style="width:' + (study.idx / study.list.length * 100) + '%"></i></div>' +
+    '<div class="qmeta"><span>' + study.label + ' · 第 ' + (study.idx + 1) + ' / ' + study.list.length + ' 个</span>' +
+    '<span>认识 ' + study.known + ' · 不认识 ' + study.unknown.length + '</span></div>' +
+    '<div style="margin-bottom:10px">' + status +
+    '<span class="badge grey">Group ' + w.grp + '</span></div>' +
+    body + '</div>';
+}
+function exitStudy(){
+  study = null;
+  renderStudy();
+}
+function revealStudy(){
+  if(!study || study.revealed) return;
+  study.revealed = true;
+  renderStudy();
+}
+function markStudy(known){
+  if(!study) return;
+  const w = study.list[study.idx];
+  applyResult(w, known, todayStr(), 's');
+  if(known){ study.known += 1; study.knownList.push(w); }
+  else study.unknown.push(w);
+  study.idx += 1;
+  study.revealed = false;
+  renderStats();
+  renderStudy();
+}
+function skipStudy(){
+  if(!study) return;
+  study.idx += 1;
+  study.revealed = false;
+  renderStudy();
+}
+function nextStudyBatch(){
+  if(!study || !study.remaining.length) return;
+  const rem = study.remaining;
+  study = {list: shuffle(rem.slice(0, studyBatch)), remaining: rem.slice(studyBatch),
+           idx: 0, known: 0, knownList: [], unknown: [], revealed: false, scope: study.scope, label: study.label};
+  renderStudy();
+}
+function renderStudyDone(){
+  const total = study.list.length, known = study.known;
+  const unknown = study.unknown;
+  let unknownHtml = '';
+  if(unknown.length){
+    unknownHtml = '<ul class="wrong-list">' + unknown.map(w =>
+      '<li><span class="w">' + w.w + '</span> ' + w.ipa + ' — ' + w.def +
+      '<br><span style="color:var(--muted)">已回到未掌握，下次还能再背</span></li>'
+    ).join('') + '</ul>';
+  } else {
+    unknownHtml = '<p class="hint center" style="margin-top:10px">全都认识，厉害。</p>';
+  }
+  document.getElementById('studyBox').innerHTML =
+    '<div class="card center">' +
+    '<div class="score-ring"><b>' + known + '/' + total + '</b><span>认识</span></div>' +
+    '<h2 style="font-size:20px;margin:10px 0 4px">这轮背完了</h2>' +
+    '<p class="hint">认识的往后排，不认识的回到未掌握，随时能再背。进度已存在这台设备里。</p>' +
+    unknownHtml +
+    '<div style="height:14px"></div>' +
+    (study.remaining.length
+      ? '<button class="btn" onclick="nextStudyBatch()">继续下一批（还剩 ' + study.remaining.length + ' 个）</button><div style="height:10px"></div>'
+      : '<p class="hint center">这组 / 这类已经背完了。</p><div style="height:10px"></div>') +
+    (unknown.length
+      ? '<button class="btn ghost" onclick="restudyUnknown()">再背一遍不认识的（' + unknown.length + ' 个）</button><div style="height:10px"></div>'
+      : '') +
+    '<button class="btn ghost" onclick="copyStudyResult()">复制背单词结果，发给 Muse 同步</button>' +
+    '<div style="height:10px"></div>' +
+    '<button class="btn ghost" onclick="copySyncLog()">复制今日同步记录（抽查 + 背单词）</button>' +
+    '<div style="height:10px"></div>' +
+    '<button class="btn ghost" onclick="study=null;renderStudy()">回背单词首页</button>' +
+    '</div>';
+  renderStats();
+}
+function restudyUnknown(){
+  if(!study) return;
+  const unknown = study.unknown;
+  study = {list: shuffle(unknown.slice()), remaining: [], idx: 0, known: 0, knownList: [], unknown: [], revealed: false, scope: study.scope, label: study.label + ' · 重背'};
+  renderStudy();
+}
+function copyStudyResult(){
+  if(!study) return;
+  const t = todayStr(), total = study.list.length, known = study.known;
+  let text = '背单词 ' + t + '（' + study.label + '）：' + total + ' 个，认识 ' + known + '，不认识 ' + study.unknown.length + '。';
+  if(study.knownList.length){
+    text += '\n认识：' + study.knownList.map(w => w.w).join('、');
+  }
+  if(study.unknown.length){
+    text += '\n不认识：' + study.unknown.map(w => w.w + '（' + w.answers[0] + '）').join('、');
+  }
+  copyText(text);
+  alert('已复制，粘贴发给 Muse 就行，我来同步单词本的复习次数。');
+}
+
+/* ---------- library ---------- */
+let libFilter = 'all';
+document.querySelectorAll('#libChips button').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('#libChips button').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    libFilter = b.dataset.f;
+    renderLib();
+  });
+});
+document.getElementById('libSearch').addEventListener('input', renderLib);
+document.getElementById('libSort').addEventListener('change', renderLib);
+function renderLib(){
+  const q = norm(document.getElementById('libSearch').value);
+  const t = todayStr();
+  const list = DATA.words.filter(w => {
+    const p = prog(w);
+    if(libFilter === 'due' && !( !p.mastered && p.due <= t)) return false;
+    if(libFilter === 'blank' && !w.blank) return false;
+    if(libFilter === 'wrong' && w.blank) return false;
+    if(libFilter === 'mastered' && !p.mastered) return false;
+    if(libFilter === 'favorite' && !(store.favorites||[]).includes(w.w)) return false;
+    if(libFilter === 'due' && !( !p.mastered && p.due <= t)) return false;
+    if(q && !(norm(w.w).includes(q) || norm(w.def).includes(q) || norm(w.col).includes(q) || norm(w.err).includes(q))) return false;
+    return true;
+  });
+  const sort = document.getElementById('libSort').value;
+  list.sort((a,b) => {
+    const pa=prog(a), pb=prog(b);
+    if(sort === 'az') return a.w.localeCompare(b.w);
+    if(sort === 'reviews') return (b.reviews+(pb.streak||0))-(a.reviews+(pa.streak||0));
+    if(sort === 'streak') return (pb.streak||0)-(pa.streak||0);
+    if(pa.due !== pb.due) return pa.due < pb.due ? -1 : 1;
+    return a.w.localeCompare(b.w);
+  });
+  document.getElementById('libCount').textContent = '共 ' + list.length + ' 个词';
+  const el = document.getElementById('libList');
+  if(!list.length){ el.innerHTML = '<div class="empty">没有符合的词，换个关键词试试。</div>'; return; }
+  el.innerHTML =
+    list.map(w => {
+      const p = prog(w);
+      const status = p.mastered
+        ? '<span class="badge">已掌握</span>'
+        : (p.due <= t ? '<span class="badge amber">今日到期</span>'
+                      : '<span class="badge grey">' + p.due + ' 复习</span>');
+      const err = w.blank
+        ? '<div class="err">默写：空白</div>'
+        : (w.err === '划掉重写后答对'
+            ? '<div class="err" style="color:var(--muted)">默写：划掉重写后答对</div>'
+            : '<div class="err">默写写成：' + esc(w.err) + '</div>');
+      return '<div class="wcard"><div class="top"><span class="en">' + w.w + '</span>' +
+        '<span class="ipa2">' + w.ipa + '</span></div>' +
+        '<div class="def">' + w.def + '</div>' +
+        '<div class="col">' + w.col + '</div>' +
+        '<div class="meta">' + status + '<span class="badge grey">Group ' + w.grp + '</span>' +
+        '<span class="badge grey">复习 ' + (w.reviews + (p.streak || 0)) + ' 次</span></div>' +
+        err + '<div class="word-actions"><button class="' + ((store.favorites||[]).includes(w.w) ? 'saved' : '') + '" onclick="toggleFavorite(\'' + w.w + '\')">' +
+        ((store.favorites||[]).includes(w.w) ? '★ 已收藏' : '☆ 收藏') + '</button></div></div>';
+    }).join('');
+}
+
+/* ---------- pairs ---------- */
+document.getElementById('pairSearch').addEventListener('input', renderPairs);
+function toggleFavorite(word){
+  store.favorites = store.favorites || [];
+  const i = store.favorites.indexOf(word);
+  if(i >= 0) store.favorites.splice(i,1); else store.favorites.push(word);
+  saveStore(); renderLib();
+}
+function renderPairs(){
+  const q = norm(document.getElementById('pairSearch').value);
+  const list = DATA.pairs.filter(pr => {
+    if(!q) return true;
+    return norm(pr.title).includes(q) ||
+      pr.items.some(it => norm(it.w).includes(q) || norm(it.def).includes(q)) ||
+      norm(pr.diff).includes(q);
+  });
+  const el = document.getElementById('pairList');
+  if(!list.length){ el.innerHTML = '<div class="empty">没有符合的易混词，换个关键词试试。</div>'; return; }
+  el.innerHTML = '<p class="hint" style="margin-bottom:10px">共 ' + list.length + ' 组</p>' +
+    list.map(pr => {
+      const sides = pr.items.map(it =>
+        '<div class="side"><div class="en">' + it.w + '</div>' +
+        '<div class="ipa2" style="color:var(--faint);font-size:12.5px">' + (it.ipa || '') + '</div>' +
+        '<div style="font-size:14px;margin-top:2px">' + it.def + '</div>' +
+        (it.note ? '<div class="note">' + it.note + '</div>' : '') + '</div>'
+      ).join('');
+      return '<div class="wcard pair"><b>' + pr.n + '. ' + esc(pr.title) + '</b>' +
+        '<div class="vs">' + sides + '</div>' +
+        (pr.diff ? '<div class="diff">区分：' + pr.diff + '</div>' : '') + '</div>';
+    }).join('');
+}
+
+
+/* ---------- reports + Muse word import ---------- */
+function renderReport(){
+  const box=document.getElementById('reportBox');
+  const logs=store.log||[], today=todayStr(), cutoff=addDays(today,-6);
+  const recent=logs.filter(e=>e.d>=cutoff);
+  const correct=logs.filter(e=>e.ok).length;
+  const accuracy=logs.length?Math.round(correct/logs.length*100):0;
+  const mastered=DATA.words.filter(w=>prog(w).mastered).length;
+  const days=[];
+  for(let i=6;i>=0;i--){
+    const d=addDays(today,-i), entries=recent.filter(e=>e.d===d);
+    days.push({d,n:entries.length,ok:entries.filter(e=>e.ok).length});
+  }
+  const max=Math.max(1,...days.map(x=>x.n));
+  const bars=days.map(x=>'<div class="report-day"><div class="report-bar-wrap"><i style="height:'+Math.round(x.n/max*100)+'%"></i></div><b>'+x.n+'</b><span>'+x.d.slice(5)+'</span></div>').join('');
+  const weak=getWeakWords().slice(0,8);
+  box.innerHTML='<div class="stats"><div class="stat"><b>'+logs.length+'</b><span>累计答题次数</span></div><div class="stat"><b>'+accuracy+'%</b><span>累计正确率</span></div><div class="stat"><b>'+mastered+'</b><span>已掌握词数</span></div></div>'+
+    '<div class="card"><h2>近 7 天学习趋势</h2><p class="hint">每天完成的抽查与背词判定次数</p><div class="report-chart">'+bars+'</div><div class="report-summary">近 7 天共学习 '+recent.length+' 次，其中答对 '+recent.filter(e=>e.ok).length+' 次</div></div>'+
+    '<div class="card"><h2>词库掌握情况</h2><div class="report-progress"><i style="width:'+Math.round(mastered/Math.max(1,DATA.words.length)*100)+'%"></i></div><p class="hint">'+mastered+' / '+DATA.words.length+' 个单词已掌握（'+Math.round(mastered/Math.max(1,DATA.words.length)*100)+'%）</p><p class="hint">新增自定义词 '+(store.customWords||[]).length+' 个</p></div>'+
+    '<div class="card"><h2>近期高频错词</h2>'+(weak.length?'<ul class="wrong-list">'+weak.map(w=>'<li><b>'+esc(w.w)+'</b> — '+esc(w.def)+'</li>').join('')+'</ul>':'<p class="hint">最近 30 天没有错词记录。</p>')+'</div>';
+}
+function copyMuseTemplate(){
+  const template='请把我在 Google 文档中新增的六级错词整理为纯 JSON 数组，不要 Markdown 代码围栏。每个对象字段：w（英文单词，必填）、ipa（音标，可空）、def（中文释义，必填）、answers（可接受的中文答案数组，必填）、col（常见搭配，可空）、grp（组号，可空）。不要改写已有词，不要重复单词。示例：\n[{"w":"abandon","ipa":"/əˈbændən/","def":"v. 放弃；抛弃","answers":["放弃","抛弃"],"col":"abandon the plan（放弃计划）","grp":16}]';
+  copyText(template); alert('已复制 Muse 整理指令。把它和新增错词一起发给 Muse。');
+}
+function importWords(){
+  const input=document.getElementById('wordImport');
+  const msg=document.getElementById('importMsg');
+  try{
+    const parsed=JSON.parse(input.value);
+    const incoming=Array.isArray(parsed)?parsed:(Array.isArray(parsed.words)?parsed.words:null);
+    if(!incoming) throw new Error('请粘贴 JSON 数组，或包含 words 数组的 JSON 对象。');
+    let added=0, skipped=0;
+    incoming.forEach(raw=>{
+      const word=String(raw.w||raw.word||'').trim().toLowerCase();
+      const def=String(raw.def||raw.meaning||'').trim();
+      const answers=Array.isArray(raw.answers)?raw.answers.map(x=>String(x).trim()).filter(Boolean):[];
+      if(!word||!def||!answers.length||byWord[word]){skipped++;return;}
+      const entry={w:word,ipa:String(raw.ipa||''),def,answers,col:String(raw.col||raw.collocation||''),err:'',blank:true,date:todayStr(),reviews:0,grp:Number(raw.grp)||16,iv:1,due:todayStr(),streak:0,mastered:false,custom:true};
+      store.customWords.push(entry); DATA.words.push(entry); byWord[word]=entry;
+      prog(entry); added++;
+    });
+    DATA.total=DATA.words.length; saveStore(); renderStats(); renderLib(); renderWeak(); renderReport();
+    msg.textContent='导入完成：新增 '+added+' 个，跳过 '+skipped+' 个（重复或字段不完整）。';
+    if(added) alert('成功加入 '+added+' 个新词。它们已进入词库，并从今天开始安排复习。');
+  }catch(e){msg.textContent='导入失败：'+e.message;}
+}
+
+
+function renderReport(){
+ const box=document.getElementById('reportBox'), logs=store.log||[], today=todayStr(), cutoff=addDays(today,-6);
+ const recent=logs.filter(e=>e.d>=cutoff), correct=logs.filter(e=>e.ok).length;
+ const accuracy=logs.length?Math.round(correct/logs.length*100):0;
+ const mastered=DATA.words.filter(w=>prog(w).mastered).length, days=[];
+ for(let i=6;i>=0;i--){const d=addDays(today,-i),a=recent.filter(e=>e.d===d);days.push({d,n:a.length});}
+ const max=Math.max(1,...days.map(x=>x.n));
+ const bars=days.map(x=>'<div class="report-day"><div class="report-bar-wrap"><i style="height:'+Math.round(x.n/max*100)+'%"></i></div><b>'+x.n+'</b><span>'+x.d.slice(5)+'</span></div>').join('');
+ const weak=getWeakWords().slice(0,8);
+ box.innerHTML='<div class="stats"><div class="stat"><b>'+logs.length+'</b><span>累计答题次数</span></div><div class="stat"><b>'+accuracy+'%</b><span>累计正确率</span></div><div class="stat"><b>'+mastered+'</b><span>已掌握词数</span></div></div>'+
+ '<div class="card"><h2>近 7 天学习趋势</h2><p class="hint">每天完成的抽查与背词判定次数</p><div class="report-chart">'+bars+'</div><p class="hint">近 7 天共学习 '+recent.length+' 次，答对 '+recent.filter(e=>e.ok).length+' 次</p></div>'+
+ '<div class="card"><h2>词库掌握情况</h2><div class="report-progress"><i style="width:'+Math.round(mastered/Math.max(1,DATA.words.length)*100)+'%"></i></div><p class="hint">'+mastered+' / '+DATA.words.length+' 个单词已掌握（'+Math.round(mastered/Math.max(1,DATA.words.length)*100)+'%）</p><p class="hint">新增自定义词 '+(store.customWords||[]).length+' 个</p></div>'+
+ '<div class="card"><h2>近期高频错词</h2>'+(weak.length?'<ul class="wrong-list">'+weak.map(w=>'<li><b>'+esc(w.w)+'</b> — '+esc(w.def)+'</li>').join('')+'</ul>':'<p class="hint">最近 30 天没有错词记录。</p>')+'</div>';
+}
+function copyMuseTemplate(){
+ const t='请把我新增的六级错词整理为纯 JSON 数组，不要 Markdown 代码围栏。字段：w（英文，必填）、ipa（音标）、def（中文释义，必填）、answers（可接受中文答案数组，必填）、col（常见搭配）、grp（组号）。不要重复已有词。示例：\\n[{"w":"abandon","ipa":"/əˈbændən/","def":"v. 放弃；抛弃","answers":["放弃","抛弃"],"col":"abandon the plan（放弃计划）","grp":16}]';
+ copyText(t); alert('已复制 Muse 整理指令。把它和新增错词一起发给 Muse。');
+}
+function importWords(){
+ const input=document.getElementById('wordImport'), msg=document.getElementById('importMsg');
+ try{
+  const data=JSON.parse(input.value), arr=Array.isArray(data)?data:(Array.isArray(data.words)?data.words:null);
+  if(!arr) throw new Error('请粘贴 JSON 数组，或包含 words 数组的 JSON 对象。');
+  let added=0, skipped=0;
+  arr.forEach(raw=>{
+   const w=String(raw.w||raw.word||'').trim().toLowerCase(), def=String(raw.def||raw.meaning||'').trim();
+   const answers=Array.isArray(raw.answers)?raw.answers.map(x=>String(x).trim()).filter(Boolean):[];
+   if(!w||!def||!answers.length||byWord[w]){skipped++;return;}
+   const entry={w,ipa:String(raw.ipa||''),def,answers,col:String(raw.col||raw.collocation||''),err:'',blank:true,date:todayStr(),reviews:0,grp:Number(raw.grp)||16,iv:1,due:todayStr(),streak:0,mastered:false,custom:true};
+   store.customWords.push(entry);DATA.words.push(entry);byWord[w]=entry;prog(entry);added++;
+  });
+  DATA.total=DATA.words.length;saveStore();renderStats();renderLib();renderWeak();renderReport();
+  msg.textContent='导入完成：新增 '+added+' 个，跳过 '+skipped+' 个（重复或字段不完整）。';
+ }catch(e){msg.textContent='导入失败：'+e.message;}
+}
+
+renderStats();
+renderQuiz();
+renderLib();
+renderPairs();
+renderDashboard();
+</script>
+</body>
+</html>
