@@ -112,6 +112,12 @@
   .pair .side .note{font-size:12.5px;color:var(--muted);margin-top:4px}
   .pair .diff{font-size:13.5px;color:var(--muted);margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
   .empty{color:var(--muted);text-align:center;padding:28px 0;font-size:14.5px}
+  .grpgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .grp{border:1px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:12px;padding:10px 6px;cursor:pointer;text-align:center;font-size:13px}
+  .grp b{display:block;font-size:14px}
+  .grp span{color:var(--muted);font-size:11.5px}
+  .grp:disabled{opacity:.45;cursor:default}
   footer{color:var(--faint);font-size:12.5px;text-align:center;margin-top:28px;line-height:1.9}
   textarea.copybox{width:100%;height:0;opacity:0;position:absolute;pointer-events:none}
   @media (min-width:640px){ .word-big{font-size:52px} }
@@ -453,30 +459,60 @@ function shuffle(arr){
   }
   return arr;
 }
+let studyBatch = 20;
+function setBatch(n){
+  studyBatch = n;
+  renderStudy();
+}
 function studyStartHTML(){
-  const t = todayStr();
-  const due = dueWords(t);
   const unmastered = DATA.words.filter(w => !prog(w).mastered);
   const mastered = DATA.words.filter(w => prog(w).mastered);
+  const blank = unmastered.filter(w => w.blank);
+  const wrong = unmastered.filter(w => !w.blank);
+  const groups = [];
+  for(let g = 1; g <= 15; g++){
+    const ws = DATA.words.filter(w => w.grp === g);
+    if(!ws.length) continue;
+    const un = ws.filter(w => !prog(w).mastered).length;
+    groups.push({g, total: ws.length, un});
+  }
+  const grpHtml = groups.map(x =>
+    '<button class="grp" onclick="startStudy(\'group\',' + x.g + ')" ' + (x.un ? '' : 'disabled') + '>' +
+    '<b>Group ' + x.g + '</b><span>' + (x.un ? '未掌握 ' + x.un + ' / 共 ' + x.total : '已全部掌握') + '</span></button>'
+  ).join('');
   return '<div class="card">' +
     '<h2 style="font-size:20px;margin-bottom:8px">背单词</h2>' +
-    '<p class="hint">先看英文想意思，点卡片看答案，再点认识 / 不认识。认识的按间隔往后排，不认识的明天再背——跟抽查共用同一套进度。</p>' +
-    '<div style="height:14px"></div>' +
-    '<button class="btn" onclick="startStudy(\'due\')" ' + (due.length ? '' : 'disabled') + '>背今日到期（' + due.length + ' 个）</button>' +
+    '<p class="hint">先看英文想意思，点卡片看答案，再点认识 / 不认识。不认识的回到未掌握，下次还能再背。背单词不设截止日期，想背哪组背哪组。</p>' +
+    '<div class="chips" style="margin-top:12px">' +
+    '<button onclick="setBatch(10)" class="' + (studyBatch === 10 ? 'on' : '') + '">每轮 10 个</button>' +
+    '<button onclick="setBatch(20)" class="' + (studyBatch === 20 ? 'on' : '') + '">每轮 20 个</button>' +
+    '</div>' +
+    '<h3 style="font-size:15px;margin:14px 0 8px">按组背</h3>' +
+    '<div class="grpgrid">' + grpHtml + '</div>' +
+    '<h3 style="font-size:15px;margin:16px 0 8px">按类型背</h3>' +
+    '<button class="btn" onclick="startStudy(\'unmastered\')" ' + (unmastered.length ? '' : 'disabled') + '>全部未掌握（' + unmastered.length + ' 个）</button>' +
     '<div style="height:10px"></div>' +
-    '<button class="btn ghost" onclick="startStudy(\'unmastered\')" ' + (unmastered.length ? '' : 'disabled') + '>背全部未掌握（' + unmastered.length + ' 个）</button>' +
+    '<button class="btn ghost" onclick="startStudy(\'blank\')" ' + (blank.length ? '' : 'disabled') + '>只背空白没写的（' + blank.length + ' 个）</button>' +
+    '<div style="height:10px"></div>' +
+    '<button class="btn ghost" onclick="startStudy(\'wrong\')" ' + (wrong.length ? '' : 'disabled') + '>只背错意思的（' + wrong.length + ' 个）</button>' +
     '<div style="height:10px"></div>' +
     '<button class="btn ghost" onclick="startStudy(\'mastered\')" ' + (mastered.length ? '' : 'disabled') + '>复习已掌握（' + mastered.length + ' 个）</button>' +
     '</div>';
 }
-function startStudy(scope){
-  const t = todayStr();
-  let list;
-  if(scope === 'due') list = dueWords(t);
-  else if(scope === 'mastered') list = DATA.words.filter(w => prog(w).mastered);
-  else list = DATA.words.filter(w => !prog(w).mastered);
+function startStudy(scope, grp){
+  let list, label;
+  if(scope === 'group'){
+    list = DATA.words.filter(w => w.grp === grp && !prog(w).mastered);
+    label = 'Group ' + grp;
+  }
+  else if(scope === 'mastered'){ list = DATA.words.filter(w => prog(w).mastered); label = '已掌握复习'; }
+  else if(scope === 'blank'){ list = DATA.words.filter(w => !prog(w).mastered && w.blank); label = '空白没写'; }
+  else if(scope === 'wrong'){ list = DATA.words.filter(w => !prog(w).mastered && !w.blank); label = '错意思'; }
+  else { list = DATA.words.filter(w => !prog(w).mastered); label = '全部未掌握'; }
   if(!list.length) return;
-  study = {list: shuffle(list.slice()), idx: 0, known: 0, unknown: [], revealed: false, scope};
+  const shuffled = shuffle(list.slice());
+  study = {list: shuffled.slice(0, studyBatch), remaining: shuffled.slice(studyBatch),
+           idx: 0, known: 0, unknown: [], revealed: false, scope, label};
   renderStudy();
 }
 function renderStudy(){
@@ -485,17 +521,16 @@ function renderStudy(){
   if(study.idx >= study.list.length){ renderStudyDone(); return; }
   const w = study.list[study.idx];
   const p = prog(w);
-  const status = p.mastered
-    ? '<span class="badge">已掌握</span>'
-    : (p.due <= todayStr() ? '<span class="badge amber">今日到期</span>'
-                           : '<span class="badge grey">' + p.due + ' 复习</span>');
+  const status = p.mastered ? '<span class="badge">已掌握</span>' : '<span class="badge amber">未掌握</span>';
   let body;
   if(!study.revealed){
     body = '<div onclick="revealStudy()" style="cursor:pointer">' +
       '<div class="word-big">' + w.w + '</div>' +
       '<div class="ipa">' + w.ipa + '</div>' +
       '<p class="hint center" style="margin:14px 0 4px">先在心里想意思，再点卡片看答案</p></div>' +
-      '<button class="btn ghost" onclick="revealStudy()">看意思</button>';
+      '<button class="btn ghost" onclick="revealStudy()">看意思</button>' +
+      '<div style="height:10px"></div>' +
+      '<button class="btn ghost" onclick="skipStudy()">跳过这个</button>';
   } else {
     const errLine = w.blank ? '你默写时：空白'
       : (w.err === '划掉重写后答对' ? '你默写时：划掉重写后答对' : '你默写时写的是：' + w.err);
@@ -508,12 +543,14 @@ function renderStudy(){
       '<div class="row">' +
       '<button class="btn ghost" onclick="markStudy(false)">不认识</button>' +
       '<button class="btn" onclick="markStudy(true)">认识</button>' +
-      '</div>';
+      '</div>' +
+      '<div style="height:10px"></div>' +
+      '<button class="btn ghost" onclick="skipStudy()">跳过（不记进度）</button>';
   }
   box.innerHTML =
     '<div class="card">' +
     '<div class="progress"><i style="width:' + (study.idx / study.list.length * 100) + '%"></i></div>' +
-    '<div class="qmeta"><span>第 ' + (study.idx + 1) + ' / ' + study.list.length + ' 个</span>' +
+    '<div class="qmeta"><span>' + study.label + ' · 第 ' + (study.idx + 1) + ' / ' + study.list.length + ' 个</span>' +
     '<span>认识 ' + study.known + ' · 不认识 ' + study.unknown.length + '</span></div>' +
     '<div style="margin-bottom:10px">' + status +
     '<span class="badge grey">Group ' + w.grp + '</span></div>' +
@@ -535,6 +572,19 @@ function markStudy(known){
   renderStats();
   renderStudy();
 }
+function skipStudy(){
+  if(!study) return;
+  study.idx += 1;
+  study.revealed = false;
+  renderStudy();
+}
+function nextStudyBatch(){
+  if(!study || !study.remaining.length) return;
+  const rem = study.remaining;
+  study = {list: shuffle(rem.slice(0, studyBatch)), remaining: rem.slice(studyBatch),
+           idx: 0, known: 0, unknown: [], revealed: false, scope: study.scope, label: study.label};
+  renderStudy();
+}
 function renderStudyDone(){
   const total = study.list.length, known = study.known;
   const unknown = study.unknown;
@@ -542,7 +592,7 @@ function renderStudyDone(){
   if(unknown.length){
     unknownHtml = '<ul class="wrong-list">' + unknown.map(w =>
       '<li><span class="w">' + w.w + '</span> ' + w.ipa + ' — ' + w.def +
-      '<br><span style="color:var(--muted)">已排到明天复习</span></li>'
+      '<br><span style="color:var(--muted)">已回到未掌握，下次还能再背</span></li>'
     ).join('') + '</ul>';
   } else {
     unknownHtml = '<p class="hint center" style="margin-top:10px">全都认识，厉害。</p>';
@@ -551,11 +601,14 @@ function renderStudyDone(){
     '<div class="card center">' +
     '<div class="score-ring"><b>' + known + '/' + total + '</b><span>认识</span></div>' +
     '<h2 style="font-size:20px;margin:10px 0 4px">这轮背完了</h2>' +
-    '<p class="hint">认识的按 1 → 3 → 7 → 14 天往后排，不认识的明天再背。进度已存在这台设备里。</p>' +
+    '<p class="hint">认识的往后排，不认识的回到未掌握，随时能再背。进度已存在这台设备里。</p>' +
     unknownHtml +
     '<div style="height:14px"></div>' +
+    (study.remaining.length
+      ? '<button class="btn" onclick="nextStudyBatch()">继续下一批（还剩 ' + study.remaining.length + ' 个）</button><div style="height:10px"></div>'
+      : '<p class="hint center">这组 / 这类已经背完了。</p><div style="height:10px"></div>') +
     (unknown.length
-      ? '<button class="btn" onclick="restudyUnknown()">再背一遍不认识的（' + unknown.length + ' 个）</button><div style="height:10px"></div>'
+      ? '<button class="btn ghost" onclick="restudyUnknown()">再背一遍不认识的（' + unknown.length + ' 个）</button><div style="height:10px"></div>'
       : '') +
     '<button class="btn ghost" onclick="copyStudyResult()">复制背单词结果，发给 Muse 同步</button>' +
     '<div style="height:10px"></div>' +
@@ -566,13 +619,13 @@ function renderStudyDone(){
 function restudyUnknown(){
   if(!study) return;
   const unknown = study.unknown;
-  study = {list: shuffle(unknown.slice()), idx: 0, known: 0, unknown: [], revealed: false, scope: 'retry'};
+  study = {list: shuffle(unknown.slice()), remaining: [], idx: 0, known: 0, unknown: [], revealed: false, scope: study.scope, label: study.label + ' · 重背'};
   renderStudy();
 }
 function copyStudyResult(){
   if(!study) return;
   const t = todayStr(), total = study.list.length, known = study.known;
-  let text = '背单词 ' + t + '：' + total + ' 个，认识 ' + known + '，不认识 ' + study.unknown.length + '。';
+  let text = '背单词 ' + t + '（' + study.label + '）：' + total + ' 个，认识 ' + known + '，不认识 ' + study.unknown.length + '。';
   if(study.unknown.length){
     text += '\n不认识：' + study.unknown.map(w => w.w + '（' + w.answers[0] + '）').join('、');
   }
