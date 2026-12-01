@@ -34,7 +34,24 @@
   header h1{font-size:28px;letter-spacing:.5px;font-weight:800}
   header h1 .dot{color:var(--accent)}
   header p{color:var(--muted);font-size:14px;margin-top:4px}
-  .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:18px 0 20px}
+  .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:18px 0 12px}
+  .dashboard{padding:18px;margin-bottom:18px}
+  .dash-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .dash-head h2{font-size:19px}
+  .dash-mark{font-size:11px;font-weight:800;letter-spacing:1px;color:var(--accent);background:var(--accent-soft);padding:5px 9px;border-radius:99px}
+  .dash-progress{height:9px;background:var(--line);border-radius:99px;overflow:hidden;margin:15px 0 6px}
+  .dash-progress i{display:block;width:0;height:100%;background:var(--accent);border-radius:99px;transition:width .25s}
+  .dash-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+  .dash-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:15px}
+  .dash-actions .btn{font-size:14px;padding:12px 6px}
+  .backup-row{display:flex;gap:8px;margin-top:12px}
+  .backup-row .btn{flex:1}
+  .backup-hint{font-size:11.5px;margin-top:8px}
+  .sortbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+  .sortbar select{max-width:155px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:8px;font-size:13px}
+  .wcard .word-actions{display:flex;justify-content:flex-end;margin-top:8px}
+  .word-actions button{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:99px;padding:5px 10px;font-size:12px}
+  .word-actions button.saved{color:var(--amber);border-color:var(--amber)}
   .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
     padding:14px 12px;box-shadow:var(--shadow);text-align:center}
   .stat b{display:block;font-size:26px;line-height:1.2;font-weight:800}
@@ -132,9 +149,25 @@
   </header>
 
   <div class="stats">
-    <div class="stat"><b class="hot" id="statDue">–</b><span>今日到期</span></div>
+    <div class="stat"><b class="hot" id="statDue">–</b><span>待复习</span></div>
     <div class="stat"><b id="statMastered">–</b><span>已掌握</span></div>
     <div class="stat"><b id="statTotal">–</b><span>错词总数</span></div>
+  </div>
+
+  <div class="card dashboard">
+    <div class="dash-head"><div><h2>今日学习面板</h2><p class="hint" id="dashDate">把今天的复习任务清掉</p></div><span class="dash-mark">CET-6</span></div>
+    <div class="dash-progress"><i id="dashProgress"></i></div>
+    <div class="dash-meta"><span id="dashDone">今日已复习 0 词</span><span id="dashTarget">目标 20 词</span></div>
+    <div class="dash-actions">
+      <button class="btn" onclick="switchTab('quiz')">开始今日抽查</button>
+      <button class="btn ghost" onclick="switchTab('study')">去背单词</button>
+    </div>
+    <div class="backup-row">
+      <button class="btn small ghost" onclick="exportBackup()">导出进度备份</button>
+      <button class="btn small ghost" onclick="document.getElementById('backupFile').click()">恢复备份</button>
+      <input id="backupFile" type="file" accept="application/json,.json" hidden onchange="importBackup(event)">
+    </div>
+    <p class="hint backup-hint">进度只保存在当前浏览器。建议定期导出备份，换设备或清理浏览器前先保存。</p>
   </div>
 
   <nav class="tabs">
@@ -165,7 +198,9 @@
       <button data-f="blank">空白没写</button>
       <button data-f="wrong">写错意思</button>
       <button data-f="mastered">已掌握</button>
+      <button data-f="favorite">收藏</button>
     </div>
+    <div class="sortbar"><span class="hint" id="libCount">词库</span><select id="libSort" aria-label="排序方式"><option value="due">按复习时间</option><option value="az">按字母排序</option><option value="reviews">按复习次数</option><option value="streak">按连续答对</option></select></div>
     <div id="libList"></div>
   </section>
 
@@ -207,7 +242,61 @@ function loadStore(){
     return s;
   }catch(e){ return {progress:{}, log:[]}; }
 }
-function saveStore(){ localStorage.setItem(LS_KEY, JSON.stringify(store)); }
+function saveStore(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(store)); }
+  catch(e){ alert('本机存储空间不足，建议先导出备份，再清理浏览器空间。'); }
+}
+function switchTab(tab){
+  document.querySelectorAll('nav.tabs button').forEach(b => {
+    const active = b.dataset.tab === tab;
+    b.classList.toggle('on', active);
+  });
+  document.querySelectorAll('section').forEach(x => x.classList.toggle('on', x.id === 'tab-' + tab));
+  if(tab === 'lib') renderLib();
+  if(tab === 'pairs') renderPairs();
+  if(tab === 'study') renderStudy();
+  if(tab === 'quiz') renderQuiz();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function exportBackup(){
+  const payload = {app:'cet6-vocab',version:1,exportedAt:new Date().toISOString(),progress:store.progress,log:store.log,lastQuiz:store.lastQuiz||null};
+  const blob = new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'cet6-vocab-backup-' + todayStr() + '.json';
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+}
+function importBackup(event){
+  const file = event.target.files && event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const data = JSON.parse(reader.result);
+      if(data.app !== 'cet6-vocab' || !data.progress || typeof data.progress !== 'object' || !Array.isArray(data.log)){
+        throw new Error('备份格式不正确');
+      }
+      const validWords = new Set(DATA.words.map(w => w.w));
+      const cleanProgress = {};
+      Object.keys(data.progress).forEach(k => {
+        const p = data.progress[k];
+        if(validWords.has(k) && p && Number.isFinite(Number(p.iv)) && typeof p.due === 'string'){
+          cleanProgress[k] = {iv:Number(p.iv),due:p.due,streak:Math.max(0,Number(p.streak)||0),mastered:!!p.mastered};
+        }
+      });
+      if(!confirm('将恢复 ' + Object.keys(cleanProgress).length + ' 个单词的进度和 ' + data.log.length + ' 条记录。当前进度会被备份文件覆盖，确定继续吗？')) return;
+      store.progress = cleanProgress;
+      store.log = data.log.filter(e => e && validWords.has(e.w)).slice(-300);
+      if(data.lastQuiz) store.lastQuiz = data.lastQuiz; else delete store.lastQuiz;
+      saveStore(); DATA.words.forEach(w => prog(w));
+      renderStats(); renderQuiz(); renderLib(); renderDashboard();
+      alert('备份恢复成功。');
+    }catch(err){ alert('恢复失败：' + err.message); }
+    finally{ event.target.value = ''; }
+  };
+  reader.onerror = () => { alert('读取备份文件失败。'); event.target.value = ''; };
+  reader.readAsText(file);
+}
 const store = loadStore();
 function prog(w){
   const p = store.progress[w.w];
@@ -296,6 +385,17 @@ function renderStats(){
   document.getElementById('statMastered').textContent =
     DATA.words.filter(w => prog(w).mastered).length;
   document.getElementById('statTotal').textContent = DATA.total;
+  renderDashboard();
+}
+function renderDashboard(){
+  const t = todayStr();
+  const done = new Set(store.log.filter(e => e.d === t).map(e => e.w)).size;
+  const target = Math.min(QUIZ_SIZE, DATA.total);
+  const pct = Math.min(100, Math.round(done / target * 100));
+  document.getElementById('dashDate').textContent = t + ' · 每天稳步清理到期词';
+  document.getElementById('dashDone').textContent = '今日已复习 ' + done + ' 词';
+  document.getElementById('dashTarget').textContent = '目标 ' + target + ' 词';
+  document.getElementById('dashProgress').style.width = pct + '%';
 }
 
 /* ---------- quiz ---------- */
@@ -691,6 +791,7 @@ document.querySelectorAll('#libChips button').forEach(b => {
   });
 });
 document.getElementById('libSearch').addEventListener('input', renderLib);
+document.getElementById('libSort').addEventListener('change', renderLib);
 function renderLib(){
   const q = norm(document.getElementById('libSearch').value);
   const t = todayStr();
@@ -700,12 +801,24 @@ function renderLib(){
     if(libFilter === 'blank' && !w.blank) return false;
     if(libFilter === 'wrong' && w.blank) return false;
     if(libFilter === 'mastered' && !p.mastered) return false;
-    if(q && !(norm(w.w).includes(q) || norm(w.def).includes(q) || norm(w.col).includes(q))) return false;
+    if(libFilter === 'favorite' && !(store.favorites||[]).includes(w.w)) return false;
+    if(libFilter === 'due' && !( !p.mastered && p.due <= t)) return false;
+    if(q && !(norm(w.w).includes(q) || norm(w.def).includes(q) || norm(w.col).includes(q) || norm(w.err).includes(q))) return false;
     return true;
   });
+  const sort = document.getElementById('libSort').value;
+  list.sort((a,b) => {
+    const pa=prog(a), pb=prog(b);
+    if(sort === 'az') return a.w.localeCompare(b.w);
+    if(sort === 'reviews') return (b.reviews+(pb.streak||0))-(a.reviews+(pa.streak||0));
+    if(sort === 'streak') return (pb.streak||0)-(pa.streak||0);
+    if(pa.due !== pb.due) return pa.due < pb.due ? -1 : 1;
+    return a.w.localeCompare(b.w);
+  });
+  document.getElementById('libCount').textContent = '共 ' + list.length + ' 个词';
   const el = document.getElementById('libList');
   if(!list.length){ el.innerHTML = '<div class="empty">没有符合的词，换个关键词试试。</div>'; return; }
-  el.innerHTML = '<p class="hint" style="margin-bottom:10px">共 ' + list.length + ' 个词</p>' +
+  el.innerHTML =
     list.map(w => {
       const p = prog(w);
       const status = p.mastered
@@ -723,12 +836,19 @@ function renderLib(){
         '<div class="col">' + w.col + '</div>' +
         '<div class="meta">' + status + '<span class="badge grey">Group ' + w.grp + '</span>' +
         '<span class="badge grey">复习 ' + (w.reviews + (p.streak || 0)) + ' 次</span></div>' +
-        err + '</div>';
+        err + '<div class="word-actions"><button class="' + ((store.favorites||[]).includes(w.w) ? 'saved' : '') + '" onclick="toggleFavorite(\'' + w.w + '\')">' +
+        ((store.favorites||[]).includes(w.w) ? '★ 已收藏' : '☆ 收藏') + '</button></div></div>';
     }).join('');
 }
 
 /* ---------- pairs ---------- */
 document.getElementById('pairSearch').addEventListener('input', renderPairs);
+function toggleFavorite(word){
+  store.favorites = store.favorites || [];
+  const i = store.favorites.indexOf(word);
+  if(i >= 0) store.favorites.splice(i,1); else store.favorites.push(word);
+  saveStore(); renderLib();
+}
 function renderPairs(){
   const q = norm(document.getElementById('pairSearch').value);
   const list = DATA.pairs.filter(pr => {
@@ -757,6 +877,7 @@ renderStats();
 renderQuiz();
 renderLib();
 renderPairs();
+renderDashboard();
 </script>
 </body>
 </html>
