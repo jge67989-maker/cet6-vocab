@@ -310,8 +310,8 @@ function importBackup(event){
       if(data.app !== 'cet6-vocab' || !data.progress || typeof data.progress !== 'object' || !Array.isArray(data.log)){
         throw new Error('备份格式不正确');
       }
-      if(Array.isArray(data.customWords)) data.customWords.forEach(w=>{if(w&&w.w&&!byWord[w.w]){store.customWords.push(w);DATA.words.push(w);byWord[w.w]=w;}});
-      const validWords = new Set(DATA.words.map(w => w.w));
+      const backupWords = Array.isArray(data.customWords) ? data.customWords : [];
+      const validWords = new Set(DATA.words.map(w => w.w).concat(backupWords.map(w=>w&&w.w).filter(Boolean)));
       const cleanProgress = {};
       Object.keys(data.progress).forEach(k => {
         const p = data.progress[k];
@@ -320,8 +320,9 @@ function importBackup(event){
         }
       });
       if(!confirm('将恢复 ' + Object.keys(cleanProgress).length + ' 个单词的进度和 ' + data.log.length + ' 条记录。当前进度会被备份文件覆盖，确定继续吗？')) return;
+      backupWords.forEach(w=>{if(w&&w.w&&!byWord[w.w]){store.customWords.push(w);DATA.words.push(w);byWord[w.w]=w;}});
       store.progress = cleanProgress;
-      store.log = data.log.filter(e => e && validWords.has(e.w)).slice(-300);
+      store.log = data.log.filter(e => e && validWords.has(e.w)).slice(-5000);
       if(data.lastQuiz) store.lastQuiz = data.lastQuiz; else delete store.lastQuiz;
       if(Array.isArray(data.favorites)) store.favorites=data.favorites;
       DATA.total=DATA.words.length;
@@ -388,7 +389,7 @@ function applyResult(w, ok, dateStr, kind){
   const p = prog(w);
   if(kind){
     store.log.push({w: w.w, ok: !!ok, k: kind, d: dateStr});
-    if(store.log.length > 300) store.log.splice(0, store.log.length - 300);
+    if(store.log.length > 5000) store.log.splice(0, store.log.length - 5000);
   }
   if(ok){
     p.streak += 1;
