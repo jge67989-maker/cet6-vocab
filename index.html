@@ -424,7 +424,11 @@ function renderQuizDone(){
 function copyResult(){
   const t = quiz.date, total = quiz.list.length, correct = quiz.correct;
   const wrongs = quiz.results.filter(r => !r.ok);
+  const rights = quiz.results.filter(r => r.ok);
   let text = '抽查 ' + t + '（网页版）：' + total + ' 词，对 ' + correct + '，错 ' + wrongs.length + '。';
+  if(rights.length){
+    text += '\n答对：' + rights.map(r => r.w).join('、');
+  }
   if(wrongs.length){
     text += '\n错词：' + wrongs.map(r => {
       const w = byWord[r.w];
@@ -512,7 +516,7 @@ function startStudy(scope, grp){
   if(!list.length) return;
   const shuffled = shuffle(list.slice());
   study = {list: shuffled.slice(0, studyBatch), remaining: shuffled.slice(studyBatch),
-           idx: 0, known: 0, unknown: [], revealed: false, scope, label};
+           idx: 0, known: 0, knownList: [], unknown: [], revealed: false, scope, label};
   renderStudy();
 }
 function renderStudy(){
@@ -565,7 +569,7 @@ function markStudy(known){
   if(!study) return;
   const w = study.list[study.idx];
   applyResult(w, known, todayStr());
-  if(known) study.known += 1;
+  if(known){ study.known += 1; study.knownList.push(w); }
   else study.unknown.push(w);
   study.idx += 1;
   study.revealed = false;
@@ -582,7 +586,7 @@ function nextStudyBatch(){
   if(!study || !study.remaining.length) return;
   const rem = study.remaining;
   study = {list: shuffle(rem.slice(0, studyBatch)), remaining: rem.slice(studyBatch),
-           idx: 0, known: 0, unknown: [], revealed: false, scope: study.scope, label: study.label};
+           idx: 0, known: 0, knownList: [], unknown: [], revealed: false, scope: study.scope, label: study.label};
   renderStudy();
 }
 function renderStudyDone(){
@@ -619,13 +623,16 @@ function renderStudyDone(){
 function restudyUnknown(){
   if(!study) return;
   const unknown = study.unknown;
-  study = {list: shuffle(unknown.slice()), remaining: [], idx: 0, known: 0, unknown: [], revealed: false, scope: study.scope, label: study.label + ' · 重背'};
+  study = {list: shuffle(unknown.slice()), remaining: [], idx: 0, known: 0, knownList: [], unknown: [], revealed: false, scope: study.scope, label: study.label + ' · 重背'};
   renderStudy();
 }
 function copyStudyResult(){
   if(!study) return;
   const t = todayStr(), total = study.list.length, known = study.known;
   let text = '背单词 ' + t + '（' + study.label + '）：' + total + ' 个，认识 ' + known + '，不认识 ' + study.unknown.length + '。';
+  if(study.knownList.length){
+    text += '\n认识：' + study.knownList.map(w => w.w).join('、');
+  }
   if(study.unknown.length){
     text += '\n不认识：' + study.unknown.map(w => w.w + '（' + w.answers[0] + '）').join('、');
   }
