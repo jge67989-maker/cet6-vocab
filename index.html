@@ -47,6 +47,16 @@
   .backup-row{display:flex;gap:8px;margin-top:12px}
   .backup-row .btn{flex:1}
   .backup-hint{font-size:11.5px;margin-top:8px}
+  .report-chart{display:flex;align-items:flex-end;gap:8px;height:145px;margin-top:18px}
+  .report-day{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;font-size:10px;color:var(--muted)}
+  .report-bar-wrap{height:100%;width:100%;display:flex;align-items:flex-end;background:var(--line);border-radius:7px;overflow:hidden}
+  .report-bar-wrap i{display:block;width:100%;background:var(--accent);border-radius:7px 7px 0 0;min-height:2px}
+  .report-day b{font-size:11px;color:var(--ink)}
+  .report-summary{font-size:12px;color:var(--muted);margin-top:12px}
+  .report-progress{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:14px 0 8px}
+  .report-progress i{display:block;height:100%;background:var(--accent);border-radius:99px}
+  #wordImport{width:100%;box-sizing:border-box;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;font:12px/1.6 monospace;margin:12px 0}
+
   .sortbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
   .sortbar select{max-width:155px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:8px;font-size:13px}
   .wcard .word-actions{display:flex;justify-content:flex-end;margin-top:8px}
@@ -871,6 +881,55 @@ function renderPairs(){
         '<div class="vs">' + sides + '</div>' +
         (pr.diff ? '<div class="diff">区分：' + pr.diff + '</div>' : '') + '</div>';
     }).join('');
+}
+
+
+/* ---------- reports + Muse word import ---------- */
+function renderReport(){
+  const box=document.getElementById('reportBox');
+  const logs=store.log||[], today=todayStr(), cutoff=addDays(today,-6);
+  const recent=logs.filter(e=>e.d>=cutoff);
+  const correct=logs.filter(e=>e.ok).length;
+  const accuracy=logs.length?Math.round(correct/logs.length*100):0;
+  const mastered=DATA.words.filter(w=>prog(w).mastered).length;
+  const days=[];
+  for(let i=6;i>=0;i--){
+    const d=addDays(today,-i), entries=recent.filter(e=>e.d===d);
+    days.push({d,n:entries.length,ok:entries.filter(e=>e.ok).length});
+  }
+  const max=Math.max(1,...days.map(x=>x.n));
+  const bars=days.map(x=>'<div class="report-day"><div class="report-bar-wrap"><i style="height:'+Math.round(x.n/max*100)+'%"></i></div><b>'+x.n+'</b><span>'+x.d.slice(5)+'</span></div>').join('');
+  const weak=getWeakWords().slice(0,8);
+  box.innerHTML='<div class="stats"><div class="stat"><b>'+logs.length+'</b><span>累计答题次数</span></div><div class="stat"><b>'+accuracy+'%</b><span>累计正确率</span></div><div class="stat"><b>'+mastered+'</b><span>已掌握词数</span></div></div>'+
+    '<div class="card"><h2>近 7 天学习趋势</h2><p class="hint">每天完成的抽查与背词判定次数</p><div class="report-chart">'+bars+'</div><div class="report-summary">近 7 天共学习 '+recent.length+' 次，其中答对 '+recent.filter(e=>e.ok).length+' 次</div></div>'+
+    '<div class="card"><h2>词库掌握情况</h2><div class="report-progress"><i style="width:'+Math.round(mastered/Math.max(1,DATA.words.length)*100)+'%"></i></div><p class="hint">'+mastered+' / '+DATA.words.length+' 个单词已掌握（'+Math.round(mastered/Math.max(1,DATA.words.length)*100)+'%）</p><p class="hint">新增自定义词 '+(store.customWords||[]).length+' 个</p></div>'+
+    '<div class="card"><h2>近期高频错词</h2>'+(weak.length?'<ul class="wrong-list">'+weak.map(w=>'<li><b>'+esc(w.w)+'</b> — '+esc(w.def)+'</li>').join('')+'</ul>':'<p class="hint">最近 30 天没有错词记录。</p>')+'</div>';
+}
+function copyMuseTemplate(){
+  const template='请把我在 Google 文档中新增的六级错词整理为纯 JSON 数组，不要 Markdown 代码围栏。每个对象字段：w（英文单词，必填）、ipa（音标，可空）、def（中文释义，必填）、answers（可接受的中文答案数组，必填）、col（常见搭配，可空）、grp（组号，可空）。不要改写已有词，不要重复单词。示例：\n[{"w":"abandon","ipa":"/əˈbændən/","def":"v. 放弃；抛弃","answers":["放弃","抛弃"],"col":"abandon the plan（放弃计划）","grp":16}]';
+  copyText(template); alert('已复制 Muse 整理指令。把它和新增错词一起发给 Muse。');
+}
+function importWords(){
+  const input=document.getElementById('wordImport');
+  const msg=document.getElementById('importMsg');
+  try{
+    const parsed=JSON.parse(input.value);
+    const incoming=Array.isArray(parsed)?parsed:(Array.isArray(parsed.words)?parsed.words:null);
+    if(!incoming) throw new Error('请粘贴 JSON 数组，或包含 words 数组的 JSON 对象。');
+    let added=0, skipped=0;
+    incoming.forEach(raw=>{
+      const word=String(raw.w||raw.word||'').trim().toLowerCase();
+      const def=String(raw.def||raw.meaning||'').trim();
+      const answers=Array.isArray(raw.answers)?raw.answers.map(x=>String(x).trim()).filter(Boolean):[];
+      if(!word||!def||!answers.length||byWord[word]){skipped++;return;}
+      const entry={w:word,ipa:String(raw.ipa||''),def,answers,col:String(raw.col||raw.collocation||''),err:'',blank:true,date:todayStr(),reviews:0,grp:Number(raw.grp)||16,iv:1,due:todayStr(),streak:0,mastered:false,custom:true};
+      store.customWords.push(entry); DATA.words.push(entry); byWord[word]=entry;
+      prog(entry); added++;
+    });
+    DATA.total=DATA.words.length; saveStore(); renderStats(); renderLib(); renderWeak(); renderReport();
+    msg.textContent='导入完成：新增 '+added+' 个，跳过 '+skipped+' 个（重复或字段不完整）。';
+    if(added) alert('成功加入 '+added+' 个新词。它们已进入词库，并从今天开始安排复习。');
+  }catch(e){msg.textContent='导入失败：'+e.message;}
 }
 
 renderStats();
