@@ -403,6 +403,56 @@ function applyResult(w, ok, dateStr, kind){
   saveStore();
 }
 
+/* ---------- auto-sync results ---------- */
+const RESULTS_URL = 'https://script.google.com/macros/s/AKfycbwSPpq2DYihyjhoujREB_IFe9O3u661Ql4JErVyJnU8ZQ7mSIFzcr1mc_8GtL4Sgqrc/exec';
+const OUTBOX_KEY = 'cet6-vocab-outbox-v1';
+function newSessionId(){
+  return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+}
+function loadOutbox(){
+  try{ return JSON.parse(localStorage.getItem(OUTBOX_KEY) || '[]'); }catch(e){ return []; }
+}
+function saveOutbox(list){
+  try{ localStorage.setItem(OUTBOX_KEY, JSON.stringify(list)); }catch(e){}
+}
+function setSyncStatus(text){
+  const el = document.getElementById('autosyncStatus');
+  if(el) el.textContent = text;
+}
+function postResults(payload){
+  return fetch(RESULTS_URL, {
+    method: 'POST', mode: 'no-cors',
+    headers: {'Content-Type': 'text/plain;charset=utf-8'},
+    body: JSON.stringify(payload)
+  });
+}
+function autoSend(mode, scope, results, sessionId){
+  if(!results || !results.length || !sessionId) return;
+  window._sentSessions = window._sentSessions || {};
+  if(window._sentSessions[sessionId]) return;
+  window._sentSessions[sessionId] = true;
+  const payload = {sessionId: sessionId, mode: mode + (scope ? '-' + scope : ''), results: results};
+  setSyncStatus('正在自动同步结果…');
+  postResults(payload).then(() => {
+    setSyncStatus('结果已自动发送同步 ✓');
+  }).catch(() => {
+    const box = loadOutbox();
+    if(!box.some(p => p.sessionId === sessionId)) box.push(payload);
+    saveOutbox(box);
+    setSyncStatus('网络不稳，结果已保存，下次打开自动重发');
+  });
+}
+function flushOutbox(){
+  const box = loadOutbox();
+  if(!box.length) return;
+  const remaining = [];
+  let chain = Promise.resolve();
+  box.forEach(p => {
+    chain = chain.then(() => postResults(p)).catch(() => { remaining.push(p); });
+  });
+  chain.then(() => saveOutbox(remaining));
+}
+
 /* ---------- tabs ---------- */
 document.querySelectorAll('nav.tabs button').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -461,7 +511,7 @@ function quizStartHTML(){
     list.map(w => w.w).join(' · ') + '</b></div></div>';
 }
 function startQuiz(){
-  const t=todayStr(); quiz={list:pickQuiz(t),idx:0,correct:0,results:[],date:t,mode:'daily'}; renderQuiz();
+  const t=todayStr(); quiz={list:pickQuiz(t),idx:0,correct:0,results:[],date:t,mode:'daily',sid:newSessionId()}; renderQuiz();
 }
 function getWeakWords(){
   const cutoff=addDays(todayStr(),-30), counts={};
@@ -475,9 +525,12 @@ function renderWeak(){
 }
 function startWeakQuiz(){
   const list=getWeakWords(); if(!list.length){alert('目前没有需要强化的错词。');return;}
-  quiz={list,idx:0,correct:0,results:[],date:todayStr(),mode:'weak'}; switchTab('quiz'); renderQuiz();
+  quiz={list,idx:0,correct:0,results:[],date:todayStr(),mode:'weak',sid:newSessionId()}; switchTab('quiz'); renderQuiz();
 }
 function exitQuiz(){
+  if(quiz && quiz.results.length){
+    autoSend('quiz', quiz.mode, quiz.results.map(r => ({word: r.w, outcome: r.ok ? 'correct' : 'wrong'})), quiz.sid);
+  }
   quiz = null;
   renderQuiz();
 }
@@ -578,6 +631,7 @@ function renderQuizDone(){
     '<h2 style="font-size:20px;margin:10px 0 4px">' +
     ((quiz.mode==='weak'?'强化训练完成 · ':'')+(correct===total?'满分':correct>=total*0.8?'很不错':correct>=total*0.6?'继续加油':'先把错词认一遍')) + '</h2>' +
     '<p class="hint">答对的按 1 → 3 → 7 → 14 天往后排，答错的明天再考。进度已存在这台设备里。</p>' +
+    '<p class="hint" id="autosyncStatus"></p>' +
     wrongHtml +
     '<div style="height:14px"></div>' +
     '<button class="btn" onclick="copyResult()">复制今晚结果，发给 Muse 同步</button>' +
@@ -586,6 +640,7 @@ function renderQuizDone(){
     '<div style="height:10px"></div>' +
     '<button class="btn ghost" onclick="quiz=null;renderQuiz()">再看一遍词表</button>' +
     '</div>';
+  autoSend('quiz', quiz.mode, quiz.results.map(r => ({word: r.w, outcome: r.ok ? 'correct' : 'wrong'})), quiz.sid);
   renderStats();
 }
 function copyResult(){
@@ -702,7 +757,7 @@ function startStudy(scope, grp){
   if(!list.length) return;
   const shuffled = shuffle(list.slice());
   study = {list: shuffled.slice(0, studyBatch), remaining: shuffled.slice(studyBatch),
-           idx: 0, known: 0, knownList: [], unknown: [], revealed: false, scope, label};
+           idx: 0, known: 0, knownList: [], unknown: [], revealed: false, scope, label, sid: newSessionId()};
   renderStudy();
 }
 function renderStudy(){
@@ -748,6 +803,9 @@ function renderStudy(){
     body + '</div>';
 }
 function exitStudy(){
+  if(study && (study.knownList.length || study.unknown.length)){
+    autoSend('study', study.scope, study.knownList.map(w => ({word: w.w, outcome: 'known'})).concat(study.unknown.map(w => ({word: w.w, outcome: 'unknown'}))), study.sid);
+  }
   study = null;
   renderStudy();
 }
@@ -777,7 +835,7 @@ function nextStudyBatch(){
   if(!study || !study.remaining.length) return;
   const rem = study.remaining;
   study = {list: shuffle(rem.slice(0, studyBatch)), remaining: rem.slice(studyBatch),
-           idx: 0, known: 0, knownList: [], unknown: [], revealed: false, scope: study.scope, label: study.label};
+           idx: 0, known: 0, knownList: [], unknown: [], revealed: false, scope: study.scope, label: study.label, sid: newSessionId()};
   renderStudy();
 }
 function renderStudyDone(){
@@ -797,6 +855,7 @@ function renderStudyDone(){
     '<div class="score-ring"><b>' + known + '/' + total + '</b><span>认识</span></div>' +
     '<h2 style="font-size:20px;margin:10px 0 4px">这轮背完了</h2>' +
     '<p class="hint">认识的往后排，不认识的回到未掌握，随时能再背。进度已存在这台设备里。</p>' +
+    '<p class="hint" id="autosyncStatus"></p>' +
     unknownHtml +
     '<div style="height:14px"></div>' +
     (study.remaining.length
@@ -811,12 +870,13 @@ function renderStudyDone(){
     '<div style="height:10px"></div>' +
     '<button class="btn ghost" onclick="study=null;renderStudy()">回背单词首页</button>' +
     '</div>';
+  autoSend('study', study.scope, study.knownList.map(w => ({word: w.w, outcome: 'known'})).concat(study.unknown.map(w => ({word: w.w, outcome: 'unknown'}))), study.sid);
   renderStats();
 }
 function restudyUnknown(){
   if(!study) return;
   const unknown = study.unknown;
-  study = {list: shuffle(unknown.slice()), remaining: [], idx: 0, known: 0, knownList: [], unknown: [], revealed: false, scope: study.scope, label: study.label + ' · 重背'};
+  study = {list: shuffle(unknown.slice()), remaining: [], idx: 0, known: 0, knownList: [], unknown: [], revealed: false, scope: study.scope, label: study.label + ' · 重背', sid: newSessionId()};
   renderStudy();
 }
 function copyStudyResult(){
@@ -1017,6 +1077,7 @@ renderQuiz();
 renderLib();
 renderPairs();
 renderDashboard();
+flushOutbox();
 </script>
 </body>
 </html>
