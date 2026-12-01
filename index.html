@@ -47,6 +47,15 @@
   .backup-row{display:flex;gap:8px;margin-top:12px}
   .backup-row .btn{flex:1}
   .backup-hint{font-size:11.5px;margin-top:8px}
+  .report-chart{display:flex;align-items:flex-end;gap:8px;height:145px;margin:16px 0}
+  .report-day{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;font-size:10px;color:var(--muted)}
+  .report-bar-wrap{height:100%;width:100%;display:flex;align-items:flex-end;background:var(--line);border-radius:7px;overflow:hidden}
+  .report-bar-wrap i{display:block;width:100%;background:var(--accent);border-radius:7px 7px 0 0;min-height:2px}
+  .report-day b{font-size:11px;color:var(--ink)}
+  .report-progress{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:14px 0 8px}
+  .report-progress i{display:block;height:100%;background:var(--accent);border-radius:99px}
+  #wordImport{width:100%;box-sizing:border-box;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;font:12px/1.6 monospace;margin:12px 0}
+
   .report-chart{display:flex;align-items:flex-end;gap:8px;height:145px;margin-top:18px}
   .report-day{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;font-size:10px;color:var(--muted)}
   .report-bar-wrap{height:100%;width:100%;display:flex;align-items:flex-end;background:var(--line);border-radius:7px;overflow:hidden}
@@ -185,6 +194,9 @@
     <button data-tab="study">背单词</button>
     <button data-tab="lib">词库</button>
     <button data-tab="pairs">易混词</button>
+    <button data-tab="weak">错词强化</button>
+    <button data-tab="report">学习报告</button>
+    <button data-tab="import">新增错词</button>
   </nav>
 
   <!-- ============ QUIZ ============ -->
@@ -214,6 +226,16 @@
     <div id="libList"></div>
   </section>
 
+  <!-- ============ WEAK WORDS ============ -->
+  <section id="tab-weak"><div id="weakBox"></div></section>
+  <section id="tab-report"><div id="reportBox"></div></section>
+  <section id="tab-import">
+    <div class="card"><h2>从 Muse / Google 文档导入新错词</h2>
+    <p class="hint">让 Muse 按下方 JSON 格式整理新增单词，再粘贴到这里。系统会自动去重，不会覆盖已有单词的复习进度。</p>
+    <textarea id="wordImport" rows="9" placeholder='[{"w":"abandon","ipa":"/əˈbændən/","def":"v. 放弃；抛弃","answers":["放弃","抛弃"],"col":"abandon the plan（放弃计划）","grp":16}]'></textarea>
+    <button class="btn" onclick="importWords()">检查并导入新词</button><p class="hint" id="importMsg"></p>
+    <button class="btn ghost" onclick="copyMuseTemplate()">复制 Muse 新词整理模板</button></div>
+  </section>
   <!-- ============ PAIRS ============ -->
   <section id="tab-pairs">
     <div class="toolbar">
@@ -266,10 +288,12 @@ function switchTab(tab){
   if(tab === 'pairs') renderPairs();
   if(tab === 'study') renderStudy();
   if(tab === 'quiz') renderQuiz();
+  if(tab === 'weak') renderWeak();
+  if(tab === 'report') renderReport();
   window.scrollTo({top:0,behavior:'smooth'});
 }
 function exportBackup(){
-  const payload = {app:'cet6-vocab',version:1,exportedAt:new Date().toISOString(),progress:store.progress,log:store.log,lastQuiz:store.lastQuiz||null};
+  const payload = {app:'cet6-vocab',version:2,exportedAt:new Date().toISOString(),progress:store.progress,log:store.log,lastQuiz:store.lastQuiz||null,customWords:store.customWords||[],favorites:store.favorites||[]};
   const blob = new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -286,6 +310,7 @@ function importBackup(event){
       if(data.app !== 'cet6-vocab' || !data.progress || typeof data.progress !== 'object' || !Array.isArray(data.log)){
         throw new Error('备份格式不正确');
       }
+      if(Array.isArray(data.customWords)) data.customWords.forEach(w=>{if(w&&w.w&&!byWord[w.w]){store.customWords.push(w);DATA.words.push(w);byWord[w.w]=w;}});
       const validWords = new Set(DATA.words.map(w => w.w));
       const cleanProgress = {};
       Object.keys(data.progress).forEach(k => {
@@ -298,6 +323,8 @@ function importBackup(event){
       store.progress = cleanProgress;
       store.log = data.log.filter(e => e && validWords.has(e.w)).slice(-300);
       if(data.lastQuiz) store.lastQuiz = data.lastQuiz; else delete store.lastQuiz;
+      if(Array.isArray(data.favorites)) store.favorites=data.favorites;
+      DATA.total=DATA.words.length;
       saveStore(); DATA.words.forEach(w => prog(w));
       renderStats(); renderQuiz(); renderLib(); renderDashboard();
       alert('备份恢复成功。');
@@ -308,6 +335,10 @@ function importBackup(event){
   reader.readAsText(file);
 }
 const store = loadStore();
+store.customWords = Array.isArray(store.customWords) ? store.customWords : [];
+store.favorites = Array.isArray(store.favorites) ? store.favorites : [];
+store.customWords.forEach(w => { if(w && w.w && !byWord[w.w]){ DATA.words.push(w); byWord[w.w]=w; } });
+DATA.total = DATA.words.length;
 function prog(w){
   const p = store.progress[w.w];
   if(p) return p;
@@ -321,18 +352,14 @@ saveStore();
 function norm(s){
   return (s||'').replace(/[\s，。、；：,.!?()（）\[\]「」""''\-_\/]/g,'').toLowerCase();
 }
-function judge(input, w){
-  const inp = norm(input);
-  if(!inp) return false;
-  for(const g of w.answers){
-    const ng = norm(g);
-    if(!ng) continue;
-    if(inp === ng) return true;
-    if(ng.length >= 2 && inp.includes(ng)) return true;
-    if(inp.length >= 2 && ng.includes(inp)) return true;
-  }
-  return false;
+function judgeLevel(input,w){
+  const inp=norm(input); if(!inp) return 'wrong';
+  const aliases=(w.answers||[]).map(norm).filter(Boolean);
+  if(aliases.includes(inp)) return 'correct';
+  if(aliases.some(a=>a.length>=2&&(a.includes(inp)||inp.includes(a)))) return 'partial';
+  return 'wrong';
 }
+function judge(input,w){ return judgeLevel(input,w)==='correct'; }
 function dueWords(dateStr){
   return DATA.words.filter(w => {
     const p = prog(w);
@@ -385,6 +412,8 @@ document.querySelectorAll('nav.tabs button').forEach(btn => {
     if(btn.dataset.tab === 'lib') renderLib();
     if(btn.dataset.tab === 'pairs') renderPairs();
     if(btn.dataset.tab === 'study') renderStudy();
+    if(btn.dataset.tab === 'weak') renderWeak();
+    if(btn.dataset.tab === 'report') renderReport();
   });
 });
 
@@ -431,9 +460,21 @@ function quizStartHTML(){
     list.map(w => w.w).join(' · ') + '</b></div></div>';
 }
 function startQuiz(){
-  const t = todayStr();
-  quiz = {list: pickQuiz(t), idx: 0, correct: 0, results: [], date: t};
-  renderQuiz();
+  const t=todayStr(); quiz={list:pickQuiz(t),idx:0,correct:0,results:[],date:t,mode:'daily'}; renderQuiz();
+}
+function getWeakWords(){
+  const cutoff=addDays(todayStr(),-30), counts={};
+  store.log.filter(e=>!e.ok&&e.d>=cutoff).forEach(e=>counts[e.w]=(counts[e.w]||0)+1);
+  return Object.keys(counts).sort((a,b)=>counts[b]-counts[a]).map(w=>byWord[w]).filter(Boolean);
+}
+function renderWeak(){
+  const list=getWeakWords();
+  document.getElementById('weakBox').innerHTML='<div class="card"><h2>错词强化训练</h2><p class="hint">自动汇总最近 30 天答错过的词，错得越多越靠前。训练结果会正常更新复习间隔。</p><p class="qmeta">待强化词数：'+list.length+'</p>'+
+  (list.length?'<p class="hint">优先练习：'+list.slice(0,12).map(w=>esc(w.w)).join(' · ')+'</p><button class="btn" onclick="startWeakQuiz()">开始强化训练</button>':'<p class="hint">最近 30 天没有错词记录。</p>')+'</div>';
+}
+function startWeakQuiz(){
+  const list=getWeakWords(); if(!list.length){alert('目前没有需要强化的错词。');return;}
+  quiz={list,idx:0,correct:0,results:[],date:todayStr(),mode:'weak'}; switchTab('quiz'); renderQuiz();
 }
 function exitQuiz(){
   quiz = null;
@@ -468,10 +509,10 @@ function submitAns(){
   const val = inp.value.trim();
   if(!val){ inp.focus(); return; }
   const w = quiz.list[quiz.idx];
-  const ok = judge(val, w);
-  showVerdict(w, val, ok, true);
+  const level=judgeLevel(val,w), ok=level==='correct';
+  showVerdict(w,val,ok,true,level);
 }
-function showVerdict(w, val, ok, auto){
+function showVerdict(w, val, ok, auto, level){
   const box = document.getElementById('quizBox');
   const errLine = w.blank
     ? '你默写时：空白'
@@ -485,8 +526,9 @@ function showVerdict(w, val, ok, auto){
     '<div class="word-big">' + w.w + '</div>' +
     '<div class="ipa">' + w.ipa + '</div>' +
     '<div class="verdict ' + (ok ? 'good' : 'bad') + '">' +
-    '<h3>' + (ok ? '答对了' : '答错了') + (auto ? '' : '（你改判的）') + '</h3>' +
+    '<h3>' + (level==='partial'?'部分匹配 · 请核对':(ok?'答对了':'答错了')) + (auto?'':'（你改判的）') + '</h3>' +
     '<p>你写的：<b>' + esc(val) + '</b></p>' +
+    (level==='partial'?'<p class="hint">答案有部分重合，但不自动判对，请核对核心词义。</p>':'') +
     '<p>正确意思：<b>' + w.def + '</b></p>' +
     '<p style="margin-top:4px">常见搭配：' + w.col + '</p>' +
     '<p class="orig">' + errLine + '</p>' +
@@ -495,12 +537,12 @@ function showVerdict(w, val, ok, auto){
     '<button class="btn ghost" onclick="rejudge(' + (ok ? 'false' : 'true') + ')">' + (ok ? '其实错了，算错' : '其实对了，算对') + '</button>' +
     '<button class="btn" onclick="nextQ()">下一题</button>' +
     '</div></div>';
-  quiz._pending = {w, val, ok};
+  quiz._pending = {w, val, ok, level};
 }
 function rejudge(ok){
   const p = quiz._pending;
   if(!p) return;
-  showVerdict(p.w, p.val, ok, false);
+  showVerdict(p.w,p.val,ok,false,ok?'correct':'wrong');
 }
 function nextQ(){
   const p = quiz._pending;
@@ -516,7 +558,7 @@ function nextQ(){
 function renderQuizDone(){
   const total = quiz.list.length, correct = quiz.correct;
   const wrongs = quiz.results.filter(r => !r.ok);
-  store.lastQuiz = {date: quiz.date, total, correct};
+  store.lastQuiz = {date:quiz.date,total,correct,mode:quiz.mode||'daily'};
   saveStore();
   let wrongHtml = '';
   if(wrongs.length){
@@ -533,7 +575,7 @@ function renderQuizDone(){
     '<div class="card center">' +
     '<div class="score-ring"><b>' + correct + '/' + total + '</b><span>今晚得分</span></div>' +
     '<h2 style="font-size:20px;margin:10px 0 4px">' +
-    (correct === total ? '满分' : correct >= total * 0.8 ? '很不错' : correct >= total * 0.6 ? '继续加油' : '先把错词认一遍') + '</h2>' +
+    ((quiz.mode==='weak'?'强化训练完成 · ':'')+(correct===total?'满分':correct>=total*0.8?'很不错':correct>=total*0.6?'继续加油':'先把错词认一遍')) + '</h2>' +
     '<p class="hint">答对的按 1 → 3 → 7 → 14 天往后排，答错的明天再考。进度已存在这台设备里。</p>' +
     wrongHtml +
     '<div style="height:14px"></div>' +
@@ -930,6 +972,43 @@ function importWords(){
     msg.textContent='导入完成：新增 '+added+' 个，跳过 '+skipped+' 个（重复或字段不完整）。';
     if(added) alert('成功加入 '+added+' 个新词。它们已进入词库，并从今天开始安排复习。');
   }catch(e){msg.textContent='导入失败：'+e.message;}
+}
+
+
+function renderReport(){
+ const box=document.getElementById('reportBox'), logs=store.log||[], today=todayStr(), cutoff=addDays(today,-6);
+ const recent=logs.filter(e=>e.d>=cutoff), correct=logs.filter(e=>e.ok).length;
+ const accuracy=logs.length?Math.round(correct/logs.length*100):0;
+ const mastered=DATA.words.filter(w=>prog(w).mastered).length, days=[];
+ for(let i=6;i>=0;i--){const d=addDays(today,-i),a=recent.filter(e=>e.d===d);days.push({d,n:a.length});}
+ const max=Math.max(1,...days.map(x=>x.n));
+ const bars=days.map(x=>'<div class="report-day"><div class="report-bar-wrap"><i style="height:'+Math.round(x.n/max*100)+'%"></i></div><b>'+x.n+'</b><span>'+x.d.slice(5)+'</span></div>').join('');
+ const weak=getWeakWords().slice(0,8);
+ box.innerHTML='<div class="stats"><div class="stat"><b>'+logs.length+'</b><span>累计答题次数</span></div><div class="stat"><b>'+accuracy+'%</b><span>累计正确率</span></div><div class="stat"><b>'+mastered+'</b><span>已掌握词数</span></div></div>'+
+ '<div class="card"><h2>近 7 天学习趋势</h2><p class="hint">每天完成的抽查与背词判定次数</p><div class="report-chart">'+bars+'</div><p class="hint">近 7 天共学习 '+recent.length+' 次，答对 '+recent.filter(e=>e.ok).length+' 次</p></div>'+
+ '<div class="card"><h2>词库掌握情况</h2><div class="report-progress"><i style="width:'+Math.round(mastered/Math.max(1,DATA.words.length)*100)+'%"></i></div><p class="hint">'+mastered+' / '+DATA.words.length+' 个单词已掌握（'+Math.round(mastered/Math.max(1,DATA.words.length)*100)+'%）</p><p class="hint">新增自定义词 '+(store.customWords||[]).length+' 个</p></div>'+
+ '<div class="card"><h2>近期高频错词</h2>'+(weak.length?'<ul class="wrong-list">'+weak.map(w=>'<li><b>'+esc(w.w)+'</b> — '+esc(w.def)+'</li>').join('')+'</ul>':'<p class="hint">最近 30 天没有错词记录。</p>')+'</div>';
+}
+function copyMuseTemplate(){
+ const t='请把我新增的六级错词整理为纯 JSON 数组，不要 Markdown 代码围栏。字段：w（英文，必填）、ipa（音标）、def（中文释义，必填）、answers（可接受中文答案数组，必填）、col（常见搭配）、grp（组号）。不要重复已有词。示例：\\n[{"w":"abandon","ipa":"/əˈbændən/","def":"v. 放弃；抛弃","answers":["放弃","抛弃"],"col":"abandon the plan（放弃计划）","grp":16}]';
+ copyText(t); alert('已复制 Muse 整理指令。把它和新增错词一起发给 Muse。');
+}
+function importWords(){
+ const input=document.getElementById('wordImport'), msg=document.getElementById('importMsg');
+ try{
+  const data=JSON.parse(input.value), arr=Array.isArray(data)?data:(Array.isArray(data.words)?data.words:null);
+  if(!arr) throw new Error('请粘贴 JSON 数组，或包含 words 数组的 JSON 对象。');
+  let added=0, skipped=0;
+  arr.forEach(raw=>{
+   const w=String(raw.w||raw.word||'').trim().toLowerCase(), def=String(raw.def||raw.meaning||'').trim();
+   const answers=Array.isArray(raw.answers)?raw.answers.map(x=>String(x).trim()).filter(Boolean):[];
+   if(!w||!def||!answers.length||byWord[w]){skipped++;return;}
+   const entry={w,ipa:String(raw.ipa||''),def,answers,col:String(raw.col||raw.collocation||''),err:'',blank:true,date:todayStr(),reviews:0,grp:Number(raw.grp)||16,iv:1,due:todayStr(),streak:0,mastered:false,custom:true};
+   store.customWords.push(entry);DATA.words.push(entry);byWord[w]=entry;prog(entry);added++;
+  });
+  DATA.total=DATA.words.length;saveStore();renderStats();renderLib();renderWeak();renderReport();
+  msg.textContent='导入完成：新增 '+added+' 个，跳过 '+skipped+' 个（重复或字段不完整）。';
+ }catch(e){msg.textContent='导入失败：'+e.message;}
 }
 
 renderStats();
