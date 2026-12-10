@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>瑞斯拜四六级必考词汇预测</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--text:#17202a;--muted:#667085;--line:#e3e8ee;--accent:#1769e0;--soft:#eef5ff}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.95);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:18px max(16px,env(safe-area-inset-left)) 14px}
+.header-inner,main{max-width:1020px;margin:auto}h1{font-size:25px;line-height:1.25;margin:0 0 6px}.sub{color:var(--muted);font-size:14px;margin-bottom:13px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}.tools input{flex:1 1 220px;min-width:0;padding:12px 13px;border:1px solid #ccd6e0;border-radius:13px;font-size:16px;background:#fff;color:var(--text)}
+button{border:1px solid #c9d9ef;border-radius:13px;padding:12px 14px;background:var(--soft);color:#0b4fa8;font-size:15px;font-weight:650;cursor:pointer;touch-action:manipulation}
+button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}button:active{transform:scale(.98)}
+main{padding:18px 14px 54px}section{background:var(--card);border:1px solid var(--line);border-radius:19px;padding:18px;margin:0 0 16px;box-shadow:0 5px 20px rgba(20,40,70,.05)}
+h2{font-size:20px;margin:0 0 14px;color:#0b4fa8}.count{color:var(--muted);font-size:13px;font-weight:400}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(285px,1fr));gap:10px}
+.card{background:#f8fafc;border:1px solid #e6edf5;border-radius:14px;padding:13px 14px;line-height:1.58;font-size:16px;cursor:pointer;overflow-wrap:anywhere}
+.card:active{background:#eaf3ff}.en{font-weight:700}.cn{color:#344054}.hidden-en .en,.hidden-cn .cn{visibility:hidden}.done{opacity:.43;text-decoration:line-through}
+.empty{display:none;text-align:center;color:var(--muted);padding:36px 10px}
+@media(max-width:560px){h1{font-size:22px}header{padding-top:15px}.tools button{flex:1}.tools input{flex-basis:100%}.grid{grid-template-columns:1fr}section{padding:15px}.card{font-size:17px;padding:14px}}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#10151c;--card:#18202a;--text:#edf2f7;--muted:#a7b2c0;--line:#2b3745;--soft:#1d2c40}header{background:rgba(16,21,28,.94)}.tools input{background:#18202a;border-color:#344456;color:var(--text)}button{border-color:#344d6d;color:#9ec5ff}.card{background:#141c25;border-color:#2b3745}.cn{color:#cbd5e1}h2{color:#9ec5ff}}
+</style>
+</head>
+<body>
+<header><div class="header-inner">
+<h1>瑞斯拜四六级必考词汇预测</h1>
+<div class="sub">12 个主题 · 点词条标记已背 · 可遮英文或遮中文自测</div>
+<div class="tools">
+<input id="q" type="search" placeholder="搜索英文或中文" aria-label="搜索英文或中文">
+<button id="toggle-en" type="button" aria-pressed="false">遮住英文</button>
+<button id="toggle-cn" type="button" aria-pressed="false">遮住中文</button>
+<button id="reset" type="button">重置标记</button>
+</div></div></header>
+<main><div id="app"></div><div class="empty" id="empty">没有找到匹配的词汇</div></main>
+<script>
+const raw=`#一、时政核心高频
+high-quality development|高质量发展
+social security|社会保障
+new quality productive forces|新质生产力
+high-standard opening up|高水平对外开放
+reform and opening up|改革开放
+rural revitalization|乡村振兴
+rural / remote rural areas|乡村的 / 偏远农村地区
+urban|城市的
+artificial intelligence (AI)|人工智能
+intelligence / intelligent (= smart)|情报、智能 / 智能的
+intellectual / intellectual property (IP)|智力的 / 知识产权
+scientific and technological innovation|科技创新
+intangible cultural heritage|非物质文化遗产
+inherit|继承
+people-to-people exchanges|人文交流
+expand domestic demand|扩大内需
+trade in services|服务贸易
+green and low-carbon transition|绿色低碳转型
+digital transformation|数字化转型
+carbon peaking / carbon neutrality|碳达峰 / 碳中和
+#二、国家发展与社会民生
+develop new quality productive forces|发展新质生产力
+promote high-quality development|推动高质量发展
+Chinese modernization / modernize|中国式现代化 / 使现代化
+reform and opening up / high-standard opening up|改革开放 / 高水平对外开放
+rural revitalization / advance rural revitalization|乡村振兴 / 推进乡村振兴
+poverty alleviation / alleviate poverty|扶贫 / 减轻贫困
+urbanization|城市化
+infrastructure / public facilities|基础设施 / 公共设施
+power grid / bridge|电网 / 桥梁
+common prosperity / prosperous|共同富裕 / 繁荣的
+population aging / aging population / aging society / aging community|人口老龄化 / 老龄化人口 / 老龄化社会 / 老龄化社区
+silver economy / elderly consumers|银发经济 / 老年消费者
+elderly care services|养老服务
+#三、人工智能与现代科技
+artificial intelligence / AI|人工智能
+intelligence / intelligent|智能、情报 / 智能的
+intellectual / intellectual property|智力的 / 知识产权
+algorithm / algorithmic / machine learning|算法 / 算法的 / 机器学习
+data / big data / data-driven|数据 / 大数据 / 数据驱动的
+model / large model / reasoning model|模型 / 大模型 / 推理模型
+robot / humanoid robot / robotics|机器人 / 人形机器人 / 机器人技术
+automation / automated / automatic|自动化 / 自动化的 / 自动的
+digital / digitize / digitalization|数字的 / 数字化（v.）/ 数字化（n.）
+technology / technological / high-tech|技术 / 技术的 / 高科技的
+innovation / innovative / innovate|创新 / 创新的 / 创新（v.）
+platform / application / app|平台 / 应用 / 应用程序
+software / hardware / chip|软件 / 硬件 / 芯片
+device / equipment / gadget|设备 / 装备 / 小工具
+virtual / virtual reality (VR)|虚拟的 / 虚拟现实
+augmented reality (AR)|增强现实
+online / offline / internet-based|线上的 / 线下的 / 基于互联网的
+e-commerce / online shopping / live-streaming sales|电子商务 / 网上购物 / 直播带货
+social media / short video / influencer|社交媒体 / 短视频 / 网红
+privacy / personal information / data security|隐私 / 个人信息 / 数据安全
+cyber / cybersecurity / cyberattack|网络的 / 网络安全 / 网络攻击
+screen time / addiction / addicted|屏幕时间 / 上瘾 / 上瘾的
+#四、中国传统文化与文化传承
+traditional culture / cultural heritage|传统文化 / 文化遗产
+intangible cultural heritage|非物质文化遗产
+inherit / inheritance / inheritor|继承 / 遗产、继承 / 继承人
+ancestor / descendant / generation|祖先 / 后代 / 一代人
+festival / Spring Festival / Mid-Autumn Festival|节日 / 春节 / 中秋节
+custom / tradition / conventional|风俗 / 传统 / 传统的
+calligraphy / painting / porcelain|书法 / 绘画 / 瓷器
+silk / tea / embroidery|丝绸 / 茶 / 刺绣
+opera / Peking opera / folk music|戏曲 / 京剧 / 民间音乐
+architecture / ancient architecture|建筑 / 古建筑
+Confucius / Confucianism / philosophy|孔子 / 儒家思想 / 哲学
+harmony / harmonious / harmonious society|和谐 / 和谐的 / 和谐社会
+filial piety / family reunion|孝道 / 家庭团聚
+cultural confidence / cultural identity|文化自信 / 文化认同
+cultural exchange / people-to-people exchanges|文化交流 / 人文交流
+soft power / storytelling|软实力 / 讲故事
+craftsmanship / craftsman|工匠精神 / 工匠
+pass down / hand down|传承
+preserve / revitalize|保护、保存 / 振兴
+folk art / national treasure|民间艺术 / 国宝
+customs and traditions|风俗与传统
+ceremony / ritual|仪式
+etiquette / manners|礼仪 / 礼貌
+dynasty / Tang Dynasty|朝代 / 唐代
+symbol / symbolize / symbolic|象征 / 象征（v.）/ 象征性的（adj.）
+#五、校园生活与现代教育
+freshman / sophomore / junior / senior / graduate|大一 / 大二 / 大三 / 大四学生 / 毕业生
+undergraduate / bachelor (B.A.) / associate bachelor / diploma|本科生 / 学士学位 / 副学士 / 文凭证书
+postgraduate / master / doctorate / PhD|研究生 / 硕士 / 博士
+college / university / community college|学院 / 大学 / 社区大学
+school / campus / clinic / library|学校 / 校园 / 诊所 / 图书馆
+faculty / facility|全体教员 / 设施设备
+teacher / instructor / lecturer / tutor / professor / associate professor / assistant professor|教师 / 导师 / 讲师 / 辅导导师 / 教授 / 副教授 / 助理教授
+dining hall / canteen / cafeteria|食堂
+dormitory (dorm) / accommodation|宿舍 / 住宿
+class / lecture / lesson|班级、课程 / 讲座 / 课程
+curriculum / syllabus / extracurricular|课程体系 / 教学大纲 / 课外的
+homework / assignment / assign / deadline|作业 / 任务作业 / 分配 / 截止日期
+handout / certificate|讲义、手册 / 证书
+club / student union|社团 / 学生会
+internship / fieldwork / field trip / job hunting|实习 / 实地考察 / 野外实习 / 求职
+online courses / MOOCs / online education / distance learning / internet-based learning|网课 / 慕课 / 在线教育 / 远程学习
+academic / academic performance|学术的 / 学业表现
+grade / score / GPA / transcript|成绩 / 分数 / 平均绩点 / 成绩单
+exam / quiz / test / assessment|考试 / 小测 / 测试 / 评估
+scholarship / tuition / fee|奖学金 / 学费 / 费用
+major / minor / degree / diploma|专业 / 辅修 / 学位 / 文凭
+thesis / dissertation / research|论文 / 学位论文 / 研究
+experiment / laboratory (lab)|实验 / 实验室
+critical thinking / creativity / innovation|批判性思维 / 创造力 / 创新
+teamwork / cooperation / collaboration|团队合作 / 合作 / 协作
+communication skills / leadership|沟通技巧 / 领导力
+time management / self-discipline|时间管理 / 自律
+procrastination / delay|拖延 / 延迟
+pressure / stress / anxiety|压力 / 压力 / 焦虑
+#六、环境保护与绿色发展
+environment / environmental / environmentally friendly|环境 / 环境的 / 环保的
+pollution / pollute / pollutant|污染 / 污染（v.）/ 污染物
+air pollution / water pollution / soil pollution|空气污染 / 水污染 / 土壤污染
+carbon emission / carbon footprint|碳排放 / 碳足迹
+carbon peaking / carbon neutrality|碳达峰 / 碳中和
+climate change / global warming|气候变化 / 全球变暖
+greenhouse gas / greenhouse effect|温室气体 / 温室效应
+renewable energy / clean energy|可再生能源 / 清洁能源
+solar energy / wind energy / hydropower|太阳能 / 风能 / 水电
+fossil fuel / coal / oil / natural gas|化石燃料 / 煤炭 / 石油 / 天然气
+energy saving / emission reduction|节能 / 减排
+recycle / recycling / reusable|回收利用 / 回收 / 可重复使用的
+waste sorting / garbage classification|垃圾分类
+plastic waste / disposable|塑料垃圾 / 一次性的
+ecosystem / ecological|生态系统 / 生态的
+biodiversity / species|生物多样性 / 物种
+wildlife / endangered species|野生动物 / 濒危物种
+deforestation / desertification|森林砍伐 / 沙漠化
+flood / drought / natural disaster|洪水 / 干旱 / 自然灾害
+green travel / public transport|绿色出行 / 公共交通
+electric vehicle (EV) / new energy vehicle|电动汽车 / 新能源汽车
+#七、医疗健康与生活方式
+health / healthy / unhealthy|健康 / 健康的 / 不健康的
+disease / illness / disorder|疾病 / 疾病 / 紊乱
+virus / bacteria / infection|病毒 / 细菌 / 感染
+infectious / contagious|传染性的
+vaccine / vaccination / immune|疫苗 / 接种 / 免疫的
+immune system / immunity|免疫系统 / 免疫力
+hospital / clinic / pharmacy|医院 / 诊所 / 药房
+doctor / nurse / patient / physician|医生 / 护士 / 病人 / 内科医生
+treatment / cure / therapy|治疗 / 治愈 / 疗法
+medicine / drug / dose|药物 / 药物 / 剂量
+surgery / operation / surgeon|手术 / 手术 / 外科医生
+mental health / psychological|心理健康 / 心理的
+depression / anxiety / stress|抑郁 / 焦虑 / 压力
+obesity / overweight / obese|肥胖 / 超重 / 肥胖的
+diabetes / heart disease / cancer|糖尿病 / 心脏病 / 癌症
+smoking / alcohol / tobacco|吸烟 / 酒精 / 烟草
+exercise / fitness / workout|锻炼 / 健身 / 锻炼
+diet / nutrition / nutritious|饮食 / 营养 / 有营养的
+sleep / insomnia / sleep quality|睡眠 / 失眠 / 睡眠质量
+life expectancy / longevity|预期寿命 / 长寿
+medical insurance / health care|医疗保险 / 医疗保健
+public health / epidemic / pandemic|公共卫生 / 流行病 / 大流行病
+prevention / prevent / preventive|预防 / 预防（v.）/ 预防性的
+#八、经济商业与消费
+economy / economic / economics|经济 / 经济的 / 经济学
+market / marketing / marketer|市场 / 营销 / 营销人员
+consumer / consumption / consume|消费者 / 消费 / 消费（v.）
+price / cost / expense|价格 / 成本 / 开支
+inflation / deflation|通货膨胀 / 通货紧缩
+GDP / gross domestic product|国内生产总值
+trade / export / import|贸易 / 出口 / 进口
+investment / investor / invest|投资 / 投资者 / 投资（v.）
+enterprise / company / firm|企业 / 公司
+entrepreneur / startup / business|企业家 / 初创公司 / 商业
+brand / advertising / advertisement|品牌 / 广告 / 广告
+online shopping / e-commerce|网上购物 / 电子商务
+delivery / express delivery / logistics|配送 / 快递 / 物流
+discount / promotion / sale|折扣 / 促销 / 销售
+luxury goods / luxury|奢侈品 / 奢侈的
+rational consumption / impulse buying|理性消费 / 冲动消费
+saving / savings / save|储蓄 / 存款 / 存钱
+loan / debt / mortgage|贷款 / 债务 / 房贷
+income / salary / wage|收入 / 工资
+tax / taxation / taxpayer|税收 / 征税 / 纳税人
+industry / industrial / industrialization|工业 / 工业的 / 工业化
+agriculture / agricultural|农业 / 农业的
+tourism / tourist / travel|旅游业 / 游客 / 旅行
+service industry / service sector|服务业
+supply and demand / supply chain|供需 / 供应链
+competition / competitive / competitor|竞争 / 有竞争力的 / 竞争者
+monopoly / monopolize|垄断 / 垄断（v.）
+globalization / global|全球化 / 全球的
+international cooperation|国际合作
+Belt and Road|一带一路
+foreign investment / domestic demand|外商投资 / 内需
+#九、个人成长与社会热点
+dream / ambition / ambitious|梦想 / 雄心 / 有雄心的
+goal / target / aim|目标
+effort / hard work / diligent|努力 / 努力工作 / 勤奋的
+perseverance / persistence / persist|毅力 / 坚持 / 坚持（v.）
+confidence / confident|自信 / 自信的
+courage / brave / bravery|勇气 / 勇敢的 / 勇敢
+responsibility / responsible|责任 / 负责任的
+honesty / honest / integrity|诚实 / 诚实的 / 正直
+kindness / kind / generous|善良 / 善良的 / 慷慨的
+respect / tolerance / tolerant|尊重 / 宽容 / 宽容的
+friendship / relationship / interpersonal|友谊 / 关系 / 人际的
+family / marriage / divorce|家庭 / 婚姻 / 离婚
+generation gap / generation|代沟 / 一代人
+social media addiction|社交媒体上瘾
+information explosion / information age|信息爆炸 / 信息时代
+fake news / rumor / misinformation|假新闻 / 谣言 / 错误信息
+celebrity / fan / idol|名人 / 粉丝 / 偶像
+entertainment / entertaining|娱乐 / 娱乐的
+movie / music / literature|电影 / 音乐 / 文学
+reading habit / lifelong learning|阅读习惯 / 终身学习
+self-improvement / self-development|自我提升 / 自我发展
+comfort zone / step out of comfort zone|舒适区 / 走出舒适区
+work-life balance / burnout|工作生活平衡 / 职业倦怠
+volunteer / voluntary / volunteer spirit|志愿者 / 自愿的 / 志愿精神
+charity / donation / donate|慈善 / 捐赠 / 捐赠（v.）
+community / neighborhood / resident|社区 / 邻里 / 居民
+urban life / rural life|城市生活 / 乡村生活
+food delivery / takeout|外卖
+shared bike / bike-sharing|共享单车
+convenience / convenient|便利 / 方便的
+quality of life / happiness / well-being|生活质量 / 幸福 / 幸福感
+#十、社会问题与公共议题
+poverty / poor / poverty alleviation|贫困 / 贫穷的 / 扶贫
+inequality / gap / disparity|不平等 / 差距
+discrimination / prejudice|歧视 / 偏见
+gender equality / gender gap|性别平等 / 性别差距
+employment / unemployment / jobless|就业 / 失业 / 失业的
+housing / housing prices / affordable housing|住房 / 房价 / 保障性住房
+education equity / educational resources|教育公平 / 教育资源
+medical resources / health care access|医疗资源 / 医疗可及性
+food safety / food security|食品安全 / 粮食安全
+traffic congestion / traffic jam|交通拥堵
+noise pollution / light pollution|噪音污染 / 光污染
+crime / criminal / illegal|犯罪 / 犯罪的、罪犯 / 非法的
+safety / security / safe|安全 / 安全 / 安全的
+law / legal / regulation|法律 / 合法的 / 法规
+rights / human rights / privacy rights|权利 / 人权 / 隐私权
+#十一、科技伦理与未来社会
+ethics / ethical / moral|伦理 / 伦理的 / 道德的
+artificial intelligence ethics|人工智能伦理
+human-machine interaction|人机交互
+replace / replacement / substitute|取代 / 取代 / 替代
+job displacement / unemployment risk|职位替代 / 失业风险
+creativity / originality|创造力 / 原创性
+copyright / intellectual property|版权 / 知识产权
+plagiarism / cheat / cheating|抄袭 / 作弊
+dependence / rely on / over-reliance|依赖 / 依赖 / 过度依赖
+critical thinking / independent thinking|批判性思维 / 独立思考
+future / prospect / trend|未来 / 前景 / 趋势
+sustainable / sustainability|可持续的 / 可持续性
+innovation-driven / innovation-driven development|创新驱动的 / 创新驱动发展
+high-quality development|高质量发展
+Chinese modernization|中国式现代化
+common prosperity|共同富裕
+national rejuvenation|民族复兴
+community with a shared future for mankind|人类命运共同体
+major-country diplomacy|大国外交
+global development initiative|全球发展倡议
+global security initiative|全球安全倡议
+global civilization initiative|全球文明倡议
+win-win cooperation|合作共赢
+mutual benefit / mutually beneficial|互利 / 互利的
+peaceful development|和平发展
+open / openness / inclusive|开放的 / 开放 / 包容的
+cooperation / collaboration / partnership|合作 / 协作 / 伙伴关系
+#十二、考试高频动词与搭配
+promote / advance / boost|促进 / 推进 / 提升
+enhance / improve / strengthen|提高 / 改善 / 加强
+develop / expand / extend|发展 / 扩大 / 扩展
+protect / preserve / safeguard|保护 / 保存 / 保障
+inherit / pass down / carry forward|继承 / 传承 / 发扬
+innovate / create / invent|创新 / 创造 / 发明
+adapt to / adjust to / cope with|适应 / 调整适应 / 应对
+contribute to / lead to / result in|有助于 / 导致 / 导致
+benefit from / be beneficial to|受益于 / 对…有益
+play a role in / play an important part in|在…中发挥作用
+be responsible for / take responsibility for|对…负责 / 承担责任
+attach importance to / pay attention to|重视 / 关注
+make efforts to / strive to|努力做 / 努力争取
+be committed to / devote oneself to|致力于 / 献身于
+in the long run / in the long term|从长远来看
+with the development of|随着…的发展
+there is no doubt that|毫无疑问
+as far as I am concerned|就我而言
+from my perspective|从我的角度看
+last but not least|最后但同样重要的是`;
+const app=document.getElementById('app');
+let section,grid;
+for(const line of raw.trim().split('\n')){
+  if(line.startsWith('#')){
+    section=document.createElement('section');
+    const heading=document.createElement('h2');
+    heading.textContent=line.slice(1);
+    grid=document.createElement('div');
+    grid.className='grid';
+    section.append(heading,grid);
+    app.appendChild(section);
+  }else{
+    const split=line.indexOf('|');
+    const en=line.slice(0,split),cn=line.slice(split+1);
+    const card=document.createElement('div');
+    card.className='card';
+    card.dataset.text=line.toLowerCase();
+    const enEl=document.createElement('span');enEl.className='en';enEl.textContent=en;
+    const cnEl=document.createElement('span');cnEl.className='cn';cnEl.textContent=cn;
+    card.append(enEl,document.createElement('br'),cnEl);
+    card.addEventListener('click',()=>card.classList.toggle('done'));
+    grid.appendChild(card);
+  }
+}
+document.querySelectorAll('section').forEach(s=>{
+  const count=document.createElement('span');
+  count.className='count';
+  count.textContent=' '+s.querySelectorAll('.card').length+' 组';
+  s.querySelector('h2').appendChild(count);
+});
+document.getElementById('q').addEventListener('input',event=>{
+  const query=event.target.value.trim().toLowerCase();
+  let visible=0;
+  document.querySelectorAll('.card').forEach(card=>{
+    const show=card.dataset.text.includes(query);
+    card.style.display=show?'':'none';
+    if(show)visible++;
+  });
+  document.querySelectorAll('section').forEach(s=>{
+    s.style.display=[...s.querySelectorAll('.card')].some(card=>card.style.display!=='none')?'':'none';
+  });
+  document.getElementById('empty').style.display=visible?'none':'block';
+});
+function setupToggle(buttonId,className,hideText,showText){
+  const button=document.getElementById(buttonId);
+  button.addEventListener('click',()=>{
+    const hidden=document.body.classList.toggle(className);
+    button.textContent=hidden?showText:hideText;
+    button.setAttribute('aria-pressed',String(hidden));
+  });
+}
+setupToggle('toggle-en','hidden-en','遮住英文','显示英文');
+setupToggle('toggle-cn','hidden-cn','遮住中文','显示中文');
+document.getElementById('reset').addEventListener('click',()=>{
+  document.querySelectorAll('.done').forEach(card=>card.classList.remove('done'));
+});
+</script>
+</body>
+</html>
