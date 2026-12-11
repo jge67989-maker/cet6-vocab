@@ -16,22 +16,22 @@ main{padding:18px 14px 54px}section{background:var(--card);border:1px solid var(
 h2{font-size:20px;margin:0 0 14px;color:#0b4fa8}.count{color:var(--muted);font-size:13px;font-weight:400}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(285px,1fr));gap:10px}
 .card{background:#f8fafc;border:1px solid #e6edf5;border-radius:14px;padding:13px 14px;line-height:1.58;font-size:16px;cursor:pointer;overflow-wrap:anywhere}
 .card:active{background:#eaf3ff}.en{font-weight:700}.cn{color:#344054}.hidden-en .en,.hidden-cn .cn{visibility:hidden}.done{opacity:.43;text-decoration:line-through}
-.empty{display:none;text-align:center;color:var(--muted);padding:36px 10px}
+.empty{display:none;text-align:center;color:var(--muted);padding:36px 10px}.note{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 16px;line-height:1.65;font-size:14px;color:var(--text)}.note b{color:#0b4fa8}
 @media(max-width:560px){h1{font-size:22px}header{padding-top:15px}.tools button{flex:1}.tools input{flex-basis:100%}.grid{grid-template-columns:1fr}section{padding:15px}.card{font-size:17px;padding:14px}}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#10151c;--card:#18202a;--text:#edf2f7;--muted:#a7b2c0;--line:#2b3745;--soft:#1d2c40}header{background:rgba(16,21,28,.94)}.tools input{background:#18202a;border-color:#344456;color:var(--text)}button{border-color:#344d6d;color:#9ec5ff}.card{background:#141c25;border-color:#2b3745}.cn{color:#cbd5e1}h2{color:#9ec5ff}}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#10151c;--card:#18202a;--text:#edf2f7;--muted:#a7b2c0;--line:#2b3745;--soft:#1d2c40}header{background:rgba(16,21,28,.94)}.tools input{background:#18202a;border-color:#344456;color:var(--text)}button{border-color:#344d6d;color:#9ec5ff}.card{background:#141c25;border-color:#2b3745}.cn{color:#cbd5e1}h2{color:#9ec5ff}.note b{color:#9ec5ff}}
 </style>
 </head>
 <body>
 <header><div class="header-inner">
 <h1>瑞斯拜四六级必考词汇预测</h1>
-<div class="sub">12 个主题 · 点词条标记已背 · 可遮英文或遮中文自测</div>
+<div class="sub">笔记图版 + 视频核对补充 · 24 个主题 · 共 451 组 · 点词条标记已背 · 可遮英文或遮中文自测</div>
 <div class="tools">
 <input id="q" type="search" placeholder="搜索英文或中文" aria-label="搜索英文或中文">
 <button id="toggle-en" type="button" aria-pressed="false">遮住英文</button>
 <button id="toggle-cn" type="button" aria-pressed="false">遮住中文</button>
 <button id="reset" type="button">重置标记</button>
 </div></div></header>
-<main><div id="app"></div><div class="empty" id="empty">没有找到匹配的词汇</div></main>
+<main><div class="note"><b>说明：</b>本页为“笔记图版 + 视频核对补充”。笔记图是重组扩充版，与视频并非逐字一致，视频后半主题顺序也不同。原笔记图第十至十二主题及部分通用词属于笔记扩充，视频未逐个讲；保留它们供背诵，但不冒充视频原词。下方“视频核对补充”大区为完整观看视频后补入的词条。</div><div id="app"></div><div class="empty" id="empty">没有找到匹配的词汇</div></main>
 <script>
 const raw=`#一、时政核心高频
 high-quality development|高质量发展
@@ -84,7 +84,7 @@ platform / application / app|平台 / 应用 / 应用程序
 software / hardware / chip|软件 / 硬件 / 芯片
 device / equipment / gadget|设备 / 装备 / 小工具
 virtual / virtual reality (VR)|虚拟的 / 虚拟现实
-augmented reality (AR)|增强现实
+augmented reality (AR)|增强现实（注：视频/原图误写 argumented reality）
 online / offline / internet-based|线上的 / 线下的 / 基于互联网的
 e-commerce / online shopping / live-streaming sales|电子商务 / 网上购物 / 直播带货
 social media / short video / influencer|社交媒体 / 短视频 / 网红
@@ -321,7 +321,193 @@ with the development of|随着…的发展
 there is no doubt that|毫无疑问
 as far as I am concerned|就我而言
 from my perspective|从我的角度看
-last but not least|最后但同样重要的是`;
+last but not least|最后但同样重要的是
+#视频核对补充 · 时政/国家补充
+living standard|生活水平
+high level|高水平
+smart car / intelligent car|智能汽车
+heritage|遗产
+international|国际的
+modern / modernization|现代的 / 现代化
+commonwealth|英联邦
+public services|公共服务
+public transport|公共交通
+social welfare|社会福利
+livelihood|生计
+people's livelihood|民生
+people's well-being|民生福祉
+regional development|区域发展
+Belt and Road cooperation / initiative (BRI)|一带一路合作 / 倡议
+high-speed railway|高铁
+accessible facilities and services|无障碍设施与服务
+barrier-free access|无障碍通行
+disabled people|残疾人士
+narrow / bridge the gap|缩小差距
+demographic structure|人口结构（六级重点）
+#视频核对补充 · AI补充
+generative AI|生成式AI
+AI agent|智能体
+LLM / large language model|大语言模型
+automatic vehicle|机动车
+vehicle|车辆
+self-driving car / vehicle|自动驾驶汽车
+autonomous / autonomous vehicle|自动驾驶的 / 自动驾驶汽车
+drone / unmanned aircraft|无人机
+deep learning|深度学习
+mixed reality|混合现实
+data privacy|数据隐私
+private|私人的
+cyberattack|网络攻击
+algorithmic bias|算法偏见
+technological breakthrough|技术突破
+human-machine collaboration / cooperation|人机协作
+AI ethics / ethical concern|AI伦理 / 伦理担忧
+#视频核对补充 · 传统文化补充
+family teachings|家训
+family tradition / traditions and values|家风
+virtue|美德
+frugal / frugality|节俭的 / 节俭
+diligent / diligence|勤奋的 / 勤奋
+respect for parents|孝敬父母
+diversity|多样性
+traditional handicrafts|传统手工艺
+handicraft|工艺品
+spirit of craftsmanship|工匠精神
+#视频核对补充 · 校园补充
+student|学生
+first / second / third / fourth / final / fifth year student|一至五年级学生
+bachelor degree|学士学位
+master degree|硕士学位
+scholar|学者
+academic integrity|学术诚信
+plagiarize / plagiarism|抄袭
+digital literacy|数字素养
+#视频核对补充 · 心理与个人成长
+physical and mental health|身心健康
+anxious|焦虑的
+depressed|抑郁的
+burnout|倦怠
+peer pressure|同辈压力
+self-esteem|自尊
+self-confidence|自信
+delayed gratification|延迟满足
+instant gratification|即时满足
+concentration / focus|专注力
+distraction|分心
+procrastinate|拖延
+resilience / resilient|抗挫折能力 / 有韧性的
+adaptability|适应力
+intrinsic|内在的
+sense of achievement / fulfillment|成就感
+setback|挫折
+coping mechanism|应对机制
+emotional regulation|情绪管理
+#视频核对补充 · 职场与社会
+career|职业生涯
+workplace|职场
+workforce / labor|劳动力
+employable|可雇佣的
+flexible employment|灵活就业
+gig economy|零工经济
+remote work|远程办公
+productivity|生产力
+vocational training / skill|职业培训 / 技能
+discriminate / discrimination|歧视
+gender inequality / equality|性别不平等 / 平等
+racial discrimination / racism / racist|种族歧视 / 种族主义 / 种族主义者
+sexism|性别主义
+#视频核对补充 · 经济补充
+real economy|实体经济
+digital economy / commerce|数字经济 / 数字商务
+value for money / cost-effective|性价比高
+cost of living / living expenses|生活成本
+financial literacy|金融素养
+budget|预算
+modern industrial system|现代化产业体系
+business environment|营商环境
+market access|市场准入
+#视频核对补充 · 环保补充
+climate crisis|气候危机
+extreme weather|极端天气
+urban heat island effect|城市热岛效应
+ecology / ecological|生态 / 生态的
+ecological restoration|生态修复
+restore|恢复
+habitat / habitat loss|栖息地 / 栖息地丧失
+microplastics|微塑料
+waste management|垃圾管理
+waste reduction / reduce waste|减少浪费
+#视频核对补充 · 医疗补充
+sedentary lifestyle|久坐生活方式
+sleep deprivation|睡眠不足
+sleep disorder|睡眠障碍
+hypertension / high blood pressure|高血压
+type 1 / type 2 diabetes|1型 / 2型糖尿病
+stroke|中风
+heart attack|心脏病发作
+chronic disease|慢性病
+cardiovascular|心血管的（六级重点）
+cognitive ability|认知能力
+dementia / Alzheimer's|痴呆 / 阿尔茨海默病
+immune system breakdown|免疫系统崩溃
+go viral|走红
+infected / infectious|受感染的 / 传染性的
+symptom|症状
+diagnose / diagnosis|诊断
+treat|治疗
+telemedicine|远程医疗
+recover|康复
+#视频核对补充 · 互联网与数字生活
+short-form video|短视频
+short drama|短剧
+information overload|信息过载
+misinformation / disinformation|虚假信息
+fact-check|事实核查
+filter bubble|信息茧房
+cyberbullying|网络霸凌
+internet addiction|网瘾
+digital divide|数字鸿沟
+mobile / electronic payment|移动 / 电子支付
+parcel locker|快递柜
+parcel|包裹
+delivery rider|骑手
+instant retail|即时零售
+live streaming / live-streaming e-commerce|直播 / 直播带货
+group buying / community group buying|团购 / 社区团购
+O2O / online to offline|线上线下融合
+#视频核对补充 · 科研阅读高频词
+experiment / project / program|实验 / 项目
+poll / survey / questionnaire|民意调查 / 调查 / 问卷
+study / research|研究
+aim / goal / objective / purpose / intention / target|目的 / 目标
+practice / means / initiative / measure / method / way|做法 / 手段 / 方法
+consequence / findings|结果 / 研究发现
+suggest / indicate / demonstrate / illustrate|表明 / 说明
+respondent / participant|受访者 / 参与者
+author / researcher / colleague|作者 / 研究者 / 同事
+hypothesis|假设
+variable|变量
+correlation|相关性
+causation|因果关系
+#视频核对补充 · 写作题干高频词
+submission / submit|提交 / 投稿
+proposal|提案
+application|申请
+recommendation|建议
+notice|通知
+announcement|公告
+report|报告
+resume / CV|简历
+introduction|简介
+summary|总结
+essay|议论文
+perspective|观点
+phenomenon|现象
+controversy|争议
+significance|重要性
+necessity|必要性
+feasibility|可行性
+solution|解决办法`;
 const app=document.getElementById('app');
 let section,grid;
 for(const line of raw.trim().split('\n')){
